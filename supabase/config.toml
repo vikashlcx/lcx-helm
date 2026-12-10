@@ -1,0 +1,6 @@
+# Settings the Supabase CLI reads when deploying from GitHub Actions.
+project_id = "lcx-helm"
+
+[functions.admin-users]
+# the function checks who is signed in by itself
+verify_jwt = false

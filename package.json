@@ -7,13 +7,20 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "import-data": "node scripts/import.mjs"
+    "import-data": "node scripts/import.mjs",
+    "check": "node --check public/app/core.js && node --check public/app/views.js && node --check public/app/ui.js && node --check public/app/stack.js && node --check src/main.js && node --check src/platform.js && node --check scripts/import.mjs",
+    "test:e2e": "playwright test",
+    "test:sql": "bash tests/sql/run.sh",
+    "test": "npm run check && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "vite": "8.4.2"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
