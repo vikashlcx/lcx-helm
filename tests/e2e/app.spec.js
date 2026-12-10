@@ -142,3 +142,20 @@ test('nothing spills off the side on a phone', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), v).toBeLessThanOrEqual(392);
   }
 });
+
+test('the side rail collapses, and the phone menu opens and closes', async ({ page }) => {
+  await signIn(page, 'admin@example.com', 'admin-pass-1234');
+  await page.click('#sideBtn');
+  await expect(page.locator('body')).toHaveClass(/collapsed/);
+  expect((await page.locator('#rail').boundingBox()).width).toBeLessThan(90);
+  await page.click('#sideBtn');
+  await expect(page.locator('body')).not.toHaveClass(/collapsed/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('#mobBtn');
+  await expect(page.locator('body')).toHaveClass(/mopen/);
+  await page.locator('#side a[href="#dashboards"]').click();
+  await expect(page.locator('body')).not.toHaveClass(/mopen/);
+  await expect(page).toHaveURL(/#dashboards/);
+  await page.click('#mobNew');
+  await expect(page.locator('#modal')).toHaveClass(/on/);
+});

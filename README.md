@@ -15,8 +15,8 @@ LCX's own work tracker: spaces, backlog, sprints, boards, calendar, timeline, re
 
 | Role | Can do |
 |---|---|
-| Admin | Everything, plus inviting people, changing roles, space settings, workflows, deleting work items and sprints |
-| Member | Create and edit work items, comment, attach files, log work, run sprints |
+| Admin | Everything, plus inviting people, changing roles, space settings, workflows, deleting items and sprints |
+| Member | Create and edit items, comment, attach files, log work, run sprints |
 | Viewer | Read only |
 
 The database enforces these rules itself (see `supabase/migrations/0001_init.sql`), so they hold even if someone pokes at the site in their browser. Someone without an active account, or who hasn't entered their two-factor code, gets no data at all.
@@ -75,7 +75,7 @@ Security headers are in `vercel.json` and `public/_headers`: a strict content se
 
 Do this on the day you switch over, so nothing gets left behind.
 
-1. In the current tracker on claude.ai, go to **Space settings > Export data > Download export**. The file has every record plus copies of the attached files.
+1. In the current tracker on claude.ai, go to **Workspace settings > Export data > Download export**. The file has every record plus copies of the attached files.
 2. On your computer, in this folder:
    ```
    npm install
@@ -103,7 +103,7 @@ Do this on the day you switch over, so nothing gets left behind.
 Every push and pull request runs the checks in `.github/workflows/ci.yml` on GitHub:
 
 - **Build and browser tests**: builds the site, then signs in as an admin, a member and a viewer with made-up accounts, opens every screen, creates a work item, adds a person, and checks that nothing spills off a phone screen.
-- **Database access rules**: runs the database set-up on a real Postgres twice, then checks 19 rules, such as "viewers can't write", "no data before two-factor" and "members can't delete work items".
+- **Database access rules**: runs the database set-up on a real Postgres twice, then checks 19 rules, such as "viewers can't write", "no data before two-factor" and "members can't delete items".
 
 If any check fails, the pull request shows a red cross and the report is attached to the run.
 
@@ -141,15 +141,15 @@ npm run dev                  # opens on http://localhost:5173
 
 ## Growing
 
-- One Supabase project easily handles hundreds of users and tens of thousands of work items. The app loads a space's data once, then receives only the changes.
+- One Supabase project easily handles hundreds of users and tens of thousands of items. The app loads a space's data once, then receives only the changes.
 - Costs (checked December 2026): Supabase Free works for a trial. For real use, Supabase Pro is $25 a month plus usage, which adds daily backups, no pausing and more storage. Vercel Hobby is free but only for personal, non-commercial use. For LCX, use Vercel Pro at $20 a month per developer seat (people who only use the tracker don't need a seat), or Cloudflare Pages, which is free.
 - Backups: Supabase Pro takes daily backups. For point-in-time restore, turn on the PITR add-on.
 - Audit: every create, change and delete is written to the `audit_log` table, along with who did it. Admins can query it from the Supabase dashboard.
-- If the data reaches hundreds of thousands of work items, the next step is to move work items into their own table with indexed columns. The app's data layer (`src/platform.js`) is the only file that talks to the database, so that change stays contained.
+- If the data reaches hundreds of thousands of items, the next step is to move items into their own table with indexed columns. The app's data layer (`src/platform.js`) is the only file that talks to the database, so that change stays contained.
 
 ## Not switched on yet
 
-- Daily email reminders at 10 AM IST, and creating work items by email. Both are designed but not running. When you're ready, they can run as Supabase scheduled functions.
+- Daily email reminders at 10 AM IST, and creating items by email. Both are designed but not running. When you're ready, they can run as Supabase scheduled functions.
 - Slack.
 
 ## Files

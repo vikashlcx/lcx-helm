@@ -61,8 +61,8 @@ Open your Vercel address and sign in with that email and password. It shows a QR
 
 ## 8. Bring your data across
 
-1. In the current LCX Helm on claude.ai, go to **Space settings > Export data > Download export**.
-2. In the new site, go to **Space settings > Import data > Choose export file** and pick the file you just downloaded.
+1. In the current LCX Helm on claude.ai, go to **Workspace settings > Export data > Download export**.
+2. In the new site, go to **Workspace settings > Import data > Choose export file** and pick the file you just downloaded.
 
 Every space, work item, sprint, comment and attachment is copied in. You can do this again right before the demo, so it shows the latest work. It replaces records rather than duplicating them.
 

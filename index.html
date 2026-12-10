@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1D2125);--side:light-dark(#fff,#1D2125);--sunken:light-dark(#F7F8F9,#161A1D);--ink:light-dark(#292A2E,#CECFD2);--head:light-dark(#172B4D,#DEE4EA);--sub:light-dark(#505258,#A9ABAF);--mute:light-dark(#6B6E76,#8C8F97);--line:light-dark(#0B120E24,#E3E4F21F);--line2:light-dark(#DDDEE1,#3D3F43);--hover:light-dark(#0515240F,#CECED912);--press:light-dark(#0B120E24,#E3E4F21F);--card:light-dark(#fff,#242528);--blue:light-dark(#1868DB,#669DF1);--blueBg:light-dark(#E9F2FE,#1C2B42);--red:light-dark(#C9372C,#FD9891);--green:light-dark(#1F845A,#7EE2B8);--amber:light-dark(#B38600,#F5CD47);--purple:light-dark(#6E5DC6,#B8ACF6);--shadow:0 1px 1px light-dark(#1E1F2140,#01040480),0 0 1px light-dark(#1E1F214F,#01040480);--overlay:0 8px 12px light-dark(#1E1F2126,#0104045C),0 0 1px light-dark(#1E1F214F,#01040480)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -65,17 +65,23 @@ main{padding:0 0 64px;min-width:0}
 @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;top:56px;width:260px;z-index:35;transform:translateX(-100%);transition:transform .15s;box-shadow:var(--overlay)}body.mopen .side{transform:none}body.collapsed .side{visibility:visible}.phead{padding:14px 14px 0}.content{padding:16px 14px}.logo span{display:none}}
 @media(max-width:600px){.tl-mid .btn span{display:none}.top{gap:6px;padding:0 6px}}
 </style>
-<header class="top">
- <div class="tl-left"><button class="ibtn" id="sideBtn" aria-label="Toggle sidebar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
-  <a class="logo" href="#foryou"><img src="/brand/lcx-mark.svg" alt=""><span>LCX Helm</span></a></div>
- <div class="tl-mid"><div class="gsearch"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="gsearch" type="search" placeholder="Search" aria-label="Search work items" autocomplete="off"><div class="sres" id="sres"></div></div>
-  <button class="btn pri" id="newBtn"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2"/></svg><span>Create</span></button></div>
- <div class="tl-right"><button class="ibtn" id="bell" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8a5 5 0 0110 0c0 5 2 6 2 6H3s2-1 2-6M8 17a2 2 0 004 0"/></svg><b class="badge" id="bellN"></b></button>
-  <button class="ibtn" id="helpBtn" aria-label="Keyboard shortcuts"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8"/><path d="M7.8 7.6a2.3 2.3 0 114 1.6c-.9.7-1.8 1.1-1.8 2.3M10 14.5v.1"/></svg></button>
-  <button class="ibtn" id="meBtn" aria-label="Your profile and settings"><span id="meAv"></span><i class="dot" id="dot" style="position:absolute;bottom:2px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--mute);border:2px solid var(--bg)"></i></button></div>
-</header>
+<div class="mbar"><button class="ibtn" id="mobBtn" aria-label="Open menu"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h12M3 9h12M3 13h8"/></svg></button><a class="brandmark" href="#foryou"><img src="/brand/lcx-mark.svg" alt=""><span>LCX <b>Helm</b></span></a><span style="flex:1"></span><button class="ibtn" id="mobNew" aria-label="New item"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<div class="shell">
+<aside class="rail" id="rail" aria-label="Main navigation">
+ <div class="railtop"><a class="brandmark" href="#foryou"><img src="/brand/lcx-mark.svg" alt=""><span>LCX <b>Helm</b></span></a><button class="ibtn" id="sideBtn" aria-label="Collapse the side rail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button></div>
+ <div class="gsearch"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="gsearch" type="search" placeholder="Find anything" aria-label="Search items" autocomplete="off"><kbd class="k">/</kbd><div class="sres" id="sres"></div></div>
+ <button class="newbtn" id="newBtn"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>New item</span><kbd class="k">C</kbd></button>
+ <nav class="side" id="side"></nav>
+ <div class="railfoot">
+  <button class="ibtn" id="meBtn" aria-label="Your profile and settings"><span id="meAv"></span><i class="dot" id="dot"></i></button>
+  <span style="flex:1"></span>
+  <button class="ibtn" id="helpBtn" aria-label="Keyboard shortcuts"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="5" width="16" height="10" rx="2.5"/><path d="M5.5 8.5h.01M8.5 8.5h.01M11.5 8.5h.01M14.5 8.5h.01M6.5 11.8h7"/></svg></button>
+  <button class="ibtn" id="bell" aria-label="Notifications"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 8a5 5 0 0110 0c0 5 2 6 2 6H3s2-1 2-6M8 17a2 2 0 004 0"/></svg><b class="badge" id="bellN"></b></button>
+ </div>
+</aside>
+<main id="main"><div class="content"><div class="banner" id="boot">Connecting…</div></div></main>
+</div>
 <div class="pop" id="npanel"></div><div class="pop menu" id="mepanel"></div>
-<div class="shell"><aside class="side" id="side"></aside><main id="main"><div class="content"><div class="banner" id="boot">Connecting to the shared tracker…</div></div></main></div>
 
 <style>
 .av{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:600;flex:none;line-height:1;vertical-align:middle}
@@ -227,12 +233,12 @@ main{padding:0 0 64px;min-width:0}
 .wf input,.wf select{height:32px;border:1px solid var(--line2);border-radius:4px;padding:0 8px;background:var(--bg)}
 kbd{display:inline-block;min-width:22px;text-align:center;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 5px;font:12px/18px ui-monospace,monospace;background:var(--sunken)}
 </style>
-<div class="scrim" id="scrim"><div class="issue" id="issue" role="dialog" aria-label="Work item"></div></div>
+<div class="scrim" id="scrim"><div class="issue" id="issue" role="dialog" aria-label="Item"></div></div>
 <div class="modal" id="modal"><form id="mform"></form></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" multiple hidden>
 <style>
-body.authing .top,body.authing .shell{display:none}
+body.authing .mbar,body.authing .shell{display:none}
 .auth{display:none;min-height:100vh;place-items:center;padding:24px;background:light-dark(#F7F8F9,#161A1D)}body.authing .auth{display:grid}
 .auth .box{width:min(400px,100%);background:var(--bg);border-radius:8px;box-shadow:light-dark(0 0 1px #1E1F2142,0 8px 24px #1E1F2126,0 0 1px #00000080);padding:32px 40px}
 @media(max-width:480px){.auth .box{padding:24px 20px}}
@@ -251,7 +257,217 @@ body.authing .top,body.authing .shell{display:none}
 .auth .code{letter-spacing:8px;text-align:center;font-size:20px;font-weight:600}
 .auth .foot{text-align:center;color:var(--mute);font-size:12px;margin-top:20px}
 </style>
-<div class="auth" id="auth"><div class="box" id="authBox"><div class="brand"><img src="/brand/lcx-mark.svg" alt="">LCX Helm</div><p class="note" style="text-align:center">Loading…</p></div></div>
+<div class="auth" id="auth"><div class="tag"><b>Steer every LCX launch.</b>Plans, sprints, launch gates and weekly numbers for every LCX product, in one place.</div><div class="box" id="authBox"><div class="brand"><img src="/brand/lcx-mark.svg" alt="">LCX Helm</div><p class="note" style="text-align:center">Loading…</p></div></div>
+<style>
+/* ============ LCX Helm look ============
+   Built from the LCX mark: deep navy, LCX blue and crimson.
+   Dark side rail, soft canvas, rounded cards, dot status chips,
+   pill view switcher, item details in a side panel. */
+:root{
+  --navy:#0D1230;--navy2:#151B45;--crimson:#D7264F;--crimson2:#E23B57;
+  --bg:light-dark(#FFFFFF,#12152A);--canvas:light-dark(#F4F5FA,#0A0C1A);--side:var(--navy);
+  --sunken:light-dark(#EEF0F7,#0E1122);--card:light-dark(#FFFFFF,#161A33);
+  --ink:light-dark(#1F2340,#D9DCEC);--head:light-dark(#0D1230,#F1F2FA);--sub:light-dark(#4A5072,#A6ABC8);--mute:light-dark(#7A7F9E,#7D82A3);
+  --line:light-dark(#0D123014,#FFFFFF14);--line2:light-dark(#E3E5EF,#262B4A);
+  --hover:light-dark(#0D12300A,#FFFFFF0D);--press:light-dark(#0D123014,#FFFFFF17);
+  --blue:light-dark(#2B5BFF,#7B98FF);--blueBg:light-dark(#EBF0FF,#1C2552);
+  --red:light-dark(#D7264F,#FF7A93);--green:light-dark(#0F9F6E,#4FD1A1);--amber:light-dark(#C27C0E,#F5B94A);--purple:light-dark(#6D4AFF,#A996FF);
+  --grad:linear-gradient(135deg,#2B5BFF 0%,#5B3BE8 55%,#D7264F 100%);
+  --shadow:0 1px 2px light-dark(#0D123012,#00000066),0 0 0 1px light-dark(#0D12300D,#FFFFFF0A);
+  --overlay:0 18px 48px light-dark(#0D123026,#000000AA),0 0 0 1px light-dark(#0D12300F,#FFFFFF12);
+  --r:12px;
+}
+body{font:14px/21px "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--canvas);letter-spacing:-.005em}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em}h1{font-size:26px;line-height:32px}
+.key,kbd,.jql,code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.key{font-size:11.5px;font-weight:500;color:var(--mute);letter-spacing:0}
+
+/* ---- shell and side rail ---- */
+.shell{grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:10px;padding:14px 12px 10px;
+  background:radial-gradient(120% 60% at 0% 0%,#1C2566 0%,transparent 60%),linear-gradient(180deg,var(--navy2),var(--navy));color:#C9CEEA;z-index:30}
+.rail .ibtn{color:#AEB4D8}.rail .ibtn:hover{background:#FFFFFF14;color:#fff}
+.railtop{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 6px}
+.brandmark{display:flex;align-items:center;gap:10px;color:#fff;font-size:17px;font-weight:600;text-decoration:none!important;letter-spacing:-.01em}
+.brandmark img{width:28px;height:28px;filter:drop-shadow(0 2px 6px #2B5BFF66)}
+.brandmark b{font-weight:800;background:linear-gradient(90deg,#8FA8FF,#FF8FA6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rail .gsearch{width:auto;position:relative}
+.rail .gsearch input{height:38px;border-radius:10px;border:1px solid #FFFFFF1F;background:#FFFFFF0F;color:#fff;padding:0 34px 0 34px;font-size:13.5px}
+.rail .gsearch input::placeholder{color:#9AA1C9}.rail .gsearch input:focus{outline:none;border-color:#7B98FF;background:#FFFFFF17}
+.rail .gsearch>svg{position:absolute;left:12px;top:12px;color:#9AA1C9}
+.rail .gsearch .k{position:absolute;right:8px;top:9px}
+.k{font:11px/18px "JetBrains Mono",monospace;min-width:20px;padding:0 5px;border-radius:5px;border:1px solid #FFFFFF26;background:#FFFFFF0F;color:#AEB4D8;text-align:center}
+.sres{top:44px;width:min(440px,80vw);border-radius:12px;color:var(--ink);padding:8px 0}
+.newbtn{height:40px;border:0;border-radius:10px;background:var(--grad);color:#fff;font-weight:700;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;box-shadow:0 6px 18px #2B5BFF40}
+.newbtn:hover{filter:brightness(1.08)}.newbtn span{flex:1;text-align:left}.newbtn .k{border-color:#FFFFFF40;background:#FFFFFF1F;color:#fff}
+.rail .side{flex:1;overflow-y:auto;background:none;border:0;padding:4px 0;position:static;height:auto;margin:0 -4px;padding:0 4px;scrollbar-width:thin;scrollbar-color:#FFFFFF26 transparent}
+.rail .nv,.rail .sp{color:#C9CEEA;height:36px;border-radius:10px;font-weight:500;padding:0 10px;position:relative}
+.rail .nv:hover,.rail .sp:hover{background:#FFFFFF0F;color:#fff}
+.rail .nv.on,.rail .sp.on{background:#FFFFFF17;color:#fff;font-weight:600}
+.rail .nv.on::before,.rail .sp.on::before{content:"";position:absolute;left:-4px;top:9px;bottom:9px;width:3px;border-radius:3px;background:linear-gradient(#7B98FF,#FF6F8E)}
+.rail .nvh{color:#8189B6;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:18px 10px 6px}
+.rail .nvh .ibtn{width:22px;height:22px;border-radius:6px;font-size:15px}
+.rail details>summary::-webkit-details-marker{display:none}
+.railfoot{display:flex;align-items:center;gap:4px;border-top:1px solid #FFFFFF14;padding-top:10px}
+.railfoot #meBtn{width:auto;padding:0 4px;height:36px}
+.dot{position:absolute;bottom:3px;left:26px;width:9px;height:9px;border-radius:50%;background:#7D82A3;border:2px solid var(--navy)}
+.badge{border-color:var(--navy);background:var(--crimson)}
+body.collapsed .shell{grid-template-columns:72px minmax(0,1fr)}
+body.collapsed .rail{padding-inline:10px}body.collapsed .side{visibility:visible}
+body.collapsed .brandmark span,body.collapsed .rail .gsearch,body.collapsed .newbtn span,body.collapsed .newbtn .k,body.collapsed .rail .nvh,body.collapsed #recDet>div,body.collapsed .railfoot #helpBtn{display:none}
+body.collapsed .railtop{flex-direction:column;gap:6px}body.collapsed #sideBtn svg{transform:rotate(180deg)}
+body.collapsed .newbtn{justify-content:center;padding:0}
+body.collapsed .rail .nv,body.collapsed .rail .sp{font-size:0;justify-content:center;padding:0;gap:0}body.collapsed .rail .sp>span{display:none}
+body.collapsed .railfoot{flex-direction:column}
+.mbar{display:none}
+.pop{top:auto;bottom:14px;right:auto;left:268px;border-radius:14px}
+body.collapsed .pop{left:84px}
+
+/* ---- page header ---- */
+main{padding-bottom:64px}
+.phead{background:none;padding:28px 36px 0}
+.phead .crumb{display:none}
+.ptitle{gap:14px;margin-bottom:18px}
+.ptitle .spav{width:44px!important;height:44px!important;border-radius:12px;font-size:15px;box-shadow:var(--shadow);background-color:var(--card)}
+.ptitle .spav.img{padding:7px;background:var(--card)}
+.ptitle h1{font-size:26px!important;line-height:30px!important}
+.ptabs{display:inline-flex;gap:2px;border:0;background:var(--card);padding:4px;border-radius:12px;box-shadow:var(--shadow);max-width:100%}
+.ptabs a{border:0;margin:0;padding:6px 12px;border-radius:9px;font-size:13.5px;color:var(--sub);font-weight:600}
+.ptabs a:hover{background:var(--hover);color:var(--ink)}
+.ptabs a.on{background:var(--navy);color:#fff}
+:root[data-theme=dark] .ptabs a.on{background:var(--blue);color:#0A0C1A}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ptabs a.on{background:var(--blue);color:#0A0C1A}}
+.content{padding:22px 36px}
+.head h1{font-size:28px;line-height:34px}
+
+/* ---- controls ---- */
+.btn{height:34px;border-radius:9px;font-weight:600;background:var(--card);box-shadow:var(--shadow);padding:0 14px}
+.btn:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--blue) inset}
+.btn.pri{background:var(--navy);color:#fff;box-shadow:none}.btn.pri:hover{background:var(--blue);filter:none}
+:root[data-theme=dark] .btn.pri{background:var(--blue);color:#0A0C1A}
+.btn.sub{box-shadow:none;background:transparent}.btn.sub:hover{background:var(--hover);box-shadow:none}
+.btn.sel{background:var(--blueBg);color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.ibtn{border-radius:9px}
+.filters select,.sel,.filters label{height:34px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);padding:0 14px;font-weight:600;font-size:13px}
+.filters select,.sel{padding-right:28px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237A7F9E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.filters label:has(input:checked){background:var(--navy);color:#fff;box-shadow:none}
+.filters input[type=search],.area,.fg input,.fg select,.fg textarea,.wf input,.wf select,.jql{border-radius:10px;border-color:var(--line2)}
+.filters input[type=search]{height:34px;border-radius:999px;padding:0 14px;background:var(--card)}
+.tabsx{border:0;gap:6px;margin-bottom:18px}
+.tabsx button{border:0;margin:0;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px;background:var(--hover)}
+.tabsx button.on{background:var(--navy);color:#fff}
+:root[data-theme=dark] .tabsx button.on{background:var(--blue);color:#0A0C1A}
+.av{border-radius:32%}
+.avstack button{border-radius:32%}
+
+/* ---- status chips: a dot and plain words ---- */
+.lz,.stsel{text-transform:none;font-weight:600;font-size:12px;letter-spacing:0;border-radius:999px;line-height:20px;padding:0 10px 0 20px;
+  background-image:radial-gradient(circle at 9px 50%,currentColor 3.2px,transparent 3.8px);background-repeat:no-repeat}
+.stsel{height:24px;padding-right:10px}
+.lz-todo{background-color:light-dark(#EEF0F6,#232842);color:light-dark(#5A6080,#AEB3CF)}
+.lz-doing{background-color:light-dark(#E7EDFF,#1C2552);color:light-dark(#2B5BFF,#8EA6FF)}
+.lz-red{background-color:light-dark(#FDE8ED,#3F1724);color:light-dark(#C21F47,#FF8FA6)}
+.lz-purple{background-color:light-dark(#EFEAFF,#2A2058);color:light-dark(#6D4AFF,#B8A8FF)}
+.lz-done{background-color:light-dark(#E3F7EF,#123628);color:light-dark(#0F8A5F,#5FD9AB)}
+.lz-amber{background-color:light-dark(#FFF3DC,#3A2B0C);color:light-dark(#A86600,#F5C062)}
+.rag{border-radius:999px;padding:0 8px;text-transform:none;font-size:12px}
+.chip{border-radius:999px;padding:2px 9px;font-weight:600}
+.pts{border-radius:7px}
+
+/* ---- cards, numbers, tables ---- */
+.cardx,.kpi,.gad,.rule,.tl,.det,.epanel,.cal{border:0;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow)}
+.cardx{padding:20px}
+.kpi{padding:18px 20px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--grad)}
+.kpi b{font-size:30px;line-height:36px;font-weight:800;letter-spacing:-.03em}
+.bar{height:8px;border-radius:999px;background:light-dark(#E8EAF3,#232842)}.bar i{background:var(--grad)}
+.grid th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);border-bottom:1px solid var(--line2)}
+.grid td{border-bottom:1px solid var(--line2);padding:9px 8px}
+.content>.grid,.content .scroll>.grid,.content>table.grid{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.grid tr.click:hover td{background:light-dark(#F6F8FF,#1A1F3D)}
+.gad>header{border-bottom:1px solid var(--line2);padding:14px 18px}.gad>header h2{font-size:15px}
+
+/* ---- board ---- */
+.board{gap:14px}
+.col{background:transparent;padding:0;border-radius:var(--r)}
+.colh{text-transform:none;font-size:13px;color:var(--head);font-weight:700;padding:4px 4px 10px;letter-spacing:0}
+.colh::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.col:first-child .colh::before{background:#94A3B8}.col:last-child .colh::before{background:#12B886}
+.col.over{background:var(--blueBg);outline:2px dashed var(--blue)}
+.card{border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
+.card:hover{background:var(--card);transform:translateY(-1px);box-shadow:var(--overlay)}
+.card .t{font-weight:600;color:var(--head)}
+.card.flagged{background:var(--card);box-shadow:var(--shadow),inset 3px 0 0 var(--crimson)}
+.lane>.laneh{border:0;font-size:14px}
+
+/* ---- backlog ---- */
+.sprint{background:var(--card);box-shadow:var(--shadow);border-radius:var(--r);padding:6px 10px 10px}
+.brow{border-radius:10px;border:0;margin-bottom:2px;background:transparent}
+.brow:hover{background:var(--hover)}.brow.picked{background:var(--blueBg)}
+.brow.flagged{background:light-dark(#FFF1F4,#2E1420)}
+.bulk{border-radius:14px;background:var(--navy);color:#fff}
+.bulk select,.bulk button{border-radius:8px;background:#FFFFFF1A;color:#fff}
+
+/* ---- calendar and timeline ---- */
+.cal{overflow:hidden}.cal .dh{background:transparent;text-transform:uppercase;font-size:11px;letter-spacing:.06em;color:var(--mute)}
+.cal .d.today .dn{background:var(--grad)}
+.cal .ci{border-radius:7px;box-shadow:none;background:var(--blueBg)}
+.tlh{background:transparent}
+.lane2 .b{border-radius:999px;background-image:linear-gradient(90deg,#ffffff22,transparent)}
+.lane2 .today{border-color:var(--crimson)}
+
+/* ---- item details: a side panel, not a centred dialog ---- */
+.scrim{padding:0;background:light-dark(#0D123040,#000000A0);backdrop-filter:blur(2px)}
+.issue{margin:0 0 0 auto;max-width:min(1040px,100%);min-height:100%;border-radius:20px 0 0 20px;animation:slidein .18s ease-out}
+@keyframes slidein{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+.ihead{padding:18px 24px 6px 28px;border-bottom:1px solid var(--line2)}
+.ibody{padding:18px 28px 32px}
+.ttl{font-size:26px;line-height:32px;font-weight:800;letter-spacing:-.02em;min-height:44px;field-sizing:content}
+.det>summary::after{content:"▾";transform:none}
+.dl>span{font-size:13px}
+.stbtn{border-radius:999px}
+@media(max-width:860px){.issue{border-radius:0}}
+
+/* ---- dialogs, toasts, menus ---- */
+.modal form{border-radius:18px;padding:24px 28px}
+.toast{border-radius:12px;background:var(--navy);color:#fff}
+.pop{box-shadow:var(--overlay)}
+.menu a,.menu button{border-radius:8px;margin:0 6px;width:calc(100% - 12px)}
+
+/* ---- sign-in: brand panel beside the form ---- */
+.auth{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:0;background:var(--canvas);place-items:stretch}
+body.authing .auth{display:grid}
+.auth::before{content:"";background:radial-gradient(80% 60% at 20% 20%,#2B5BFF55,transparent 60%),radial-gradient(70% 60% at 90% 90%,#D7264F55,transparent 60%),linear-gradient(160deg,#151B45,#0D1230);
+  min-height:100vh}
+.auth .box{align-self:center;justify-self:center;margin:24px;box-shadow:var(--overlay);border-radius:20px;background:var(--card)}
+.auth .brand{font-size:22px;font-weight:800}
+.auth input{border-radius:10px}
+.auth .btn.pri{background:var(--grad);color:#fff}
+.auth .tag{position:fixed;left:56px;bottom:56px;z-index:1;max-width:min(420px,40vw);color:#DDE2FF}
+.auth .tag b{display:block;font-size:30px;line-height:36px;font-weight:800;letter-spacing:-.02em;color:#fff;margin-bottom:8px}
+@media(max-width:860px){.auth{grid-template-columns:minmax(0,1fr)}.auth::before,.auth .tag{display:none}}
+
+/* ---- phones ---- */
+@media(max-width:900px){
+  .mbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:31;height:56px;padding:0 10px;background:var(--navy);color:#fff}
+  .mbar .ibtn{color:#fff}.mbar .brandmark{font-size:16px}
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{position:fixed;left:0;top:0;width:280px;transform:translateX(-100%);transition:transform .18s;box-shadow:var(--overlay);z-index:35}
+  body.mopen .rail{transform:none}
+  body.collapsed .shell{grid-template-columns:minmax(0,1fr)}
+  .pop{left:12px;right:12px;bottom:12px;width:auto}
+  .phead{padding:18px 14px 0}.content{padding:16px 14px}
+  .ptitle .spav{width:36px!important;height:36px!important}
+  .ptabs{display:flex;overflow-x:auto}
+  .phead .btn .hs{display:none}
+  .kpi b{font-size:22px;line-height:28px}
+  .head h1{font-size:22px;line-height:28px}
+}
+.rail .sp.muted{color:#9AA1C9}
+.mename{color:#fff;font-weight:600;font-size:13px;margin-left:10px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
+#meAv{display:inline-flex;align-items:center}
+body.collapsed .mename{display:none}
+</style>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

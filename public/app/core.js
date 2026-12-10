@@ -18,7 +18,7 @@ const blobUrl=id=>window.LCX?LCX.blobUrl(id):'/_blob/'+encodeURIComponent(id);
 const LCX_MARK='brand/lcx-mark.svg';
 // every space shows the LCX logo unless an admin picks letters or uploads its own image
 const spImg=p=>!p||!p.icon?LCX_MARK:p.icon==='letters'?'':p.icon.startsWith('blob:')?blobUrl(p.icon.slice(5)):p.icon;
-const spIcon=p=>spImg(p)?`<span class="spav img"><img src="${esc(spImg(p))}" alt=""></span>`:`<span class="spav" style="background:${esc((p&&p.color)||'#1868DB')}">${esc(((p&&p.key)||'').slice(0,2))}</span>`;
+const spIcon=p=>spImg(p)?`<span class="spav img"><img src="${esc(spImg(p))}" alt=""></span>`:`<span class="spav" style="background:${esc((p&&p.color)||'#2B5BFF')}">${esc(((p&&p.key)||'').slice(0,2))}</span>`;
 const ls={get(k,d){try{const v=localStorage.getItem('lcx.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lcx.'+k,JSON.stringify(v))}catch(e){}}};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const csv=s=>(Array.isArray(s)?s:String(s||'').split(',')).map(x=>String(x).trim()).filter(Boolean);
@@ -35,18 +35,20 @@ const DMAP={'product':'Product','engineering':'Engineering','design':'Design','q
 const deptsOf=t=>[...new Set((t||'').split('/').map(x=>DMAP[x.trim().toLowerCase()]||x.trim()).filter(Boolean))];
 
 /* icons */
-const sq=(c,inner,l)=>`<svg class="ic" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="${l}"><rect width="16" height="16" rx="3" fill="${c}"/>${inner}</svg>`;
+// LCX Helm icons: soft tinted shapes with a coloured glyph (not filled squares)
+const gl=(bg,fg,inner,l,shape='c')=>`<svg class="ic" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="${l}">${shape==='c'?`<circle cx="8" cy="8" r="8" fill="${bg}"/>`:shape==='h'?`<path d="M8 .6l6.4 3.7v7.4L8 15.4 1.6 11.7V4.3z" fill="${bg}"/>`:`<rect x="1.2" y="1.2" width="13.6" height="13.6" rx="4.5" transform="rotate(45 8 8)" fill="${bg}"/>`}<g stroke="${fg}" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${inner}</g></svg>`;
+const bars=(n,c,l)=>`<svg class="ic" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="${l}">${[0,1,2,3].map(i=>`<rect x="${1.5+i*3.4}" y="${11-i*3}" width="2.4" height="${3.5+i*3}" rx="1.2" fill="${i<n?c:'#C6CAD9'}" ${i<n?'':'opacity=".55"'}/>`).join('')}</svg>`;
 const IC={
- epic:sq('#BF63F3','<path d="M9 2.8L4.6 9h3l-.8 4.2L11.4 7h-3z" fill="#fff"/>','Epic'),
- story:sq('#82B536','<path d="M5 3.5h6v9l-3-2.2-3 2.2z" fill="#fff"/>','Story'),
- task:sq('#4688EC','<path d="M4.5 8.3l2.3 2.3 4.7-4.9" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>','Task'),
- bug:sq('#E2483D','<circle cx="8" cy="8" r="3.2" fill="#fff"/>','Bug'),
- gate:sq('#2898BD','<path d="M5.2 3.5v9.2M5.2 4h6l-1.6 2.3 1.6 2.3h-6" stroke="#fff" stroke-width="1.6" fill="none" stroke-linejoin="round"/>','Launch gate'),
- subtask:sq('#4688EC','<rect x="3.5" y="3.5" width="5" height="5" rx="1" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="7.5" y="7.5" width="5" height="5" rx="1" fill="#fff"/>','Subtask'),
- Critical:'<svg class="ic" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Critical"><path d="M3.5 9l4.5-4 4.5 4M3.5 13l4.5-4 4.5 4" stroke="#C9372C" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
- High:'<svg class="ic" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="High"><path d="M3.5 10.5l4.5-4.5 4.5 4.5" stroke="#E2483D" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
- Normal:'<svg class="ic" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Normal"><path d="M3.5 6h9M3.5 10h9" stroke="#D97008" stroke-width="2" stroke-linecap="round"/></svg>',
- Low:'<svg class="ic" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Low"><path d="M3.5 6l4.5 4.5 4.5-4.5" stroke="#1D7AFC" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+ epic:gl('#EDE8FF','#6D4AFF','<path d="M4.6 6.2L8 4.3l3.4 1.9L8 8.1z"/><path d="M4.6 9.2L8 11.1l3.4-1.9"/>','Epic','h'),
+ story:gl('#DDF6F1','#0E9F8A','<path d="M5.6 4.3h4.8v7.4L8 10.1l-2.4 1.6z"/>','Story'),
+ task:gl('#E5ECFF','#2B5BFF','<path d="M5 8.2l2 2 4-4.4"/>','Task'),
+ bug:gl('#FDE4EA','#D7264F','<path d="M8 4.6v4M8 11.3v.1"/>','Bug'),
+ gate:gl('#FFF0D6','#C27C0E','<path d="M6 11.8V4.4M6 4.6h4.4L9.3 6.4l1.1 1.8H6"/>','Launch gate','d'),
+ subtask:gl('#EEF0F6','#5A6080','<circle cx="8" cy="8" r="2.4"/>','Subtask'),
+ Critical:bars(4,'#D7264F','Critical'),
+ High:bars(3,'#F0802A','High'),
+ Normal:bars(2,'#2B5BFF','Normal'),
+ Low:bars(1,'#7A7F9E','Low'),
  flag:'<svg class="ic flag" width="14" height="14" viewBox="0 0 16 16" role="img" aria-label="Flagged"><path d="M3.5 15V2M3.5 2.5h9l-2 3 2 3h-9" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
  star:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="currentColor"/></svg>',
  staro:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
@@ -69,7 +71,7 @@ const names={};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3400)}
 
 /* spaces and workflow */
-const DEFPROJ={_id:'lib',key:'LIB',name:'LCX Liberty',lead:'Vikash Kumar Das',color:'#1868DB',statuses:DEFST,components:[],versions:[],launches:true};
+const DEFPROJ={_id:'lib',key:'LIB',name:'LCX Liberty',lead:'Vikash Kumar Das',color:'#2B5BFF',statuses:DEFST,components:[],versions:[],launches:true};
 const projs=()=>S.projects.length?S.projects:[DEFPROJ];
 const projById=id=>S.projects.find(p=>p._id===id)||(id==='lib'?DEFPROJ:null);
 const P=()=>projById(curProj)||projs()[0];
@@ -97,7 +99,7 @@ const member=tok=>{const t=(tok||'').toLowerCase();return S.team.find(m=>m.name.
 const fullName=tok=>member(tok)?.name||tok;
 const ownedBy=(it,n)=>{if(!n)return false;const m=member(n);const a=[n,...(m?.aliases||[])].map(x=>x.toLowerCase());return (it.owners||[]).some(o=>a.includes(o.toLowerCase()))};
 const splitOwners=s=>(s||'').split(/[\/,]| and /).map(x=>x.trim()).filter(x=>x&&x.toLowerCase()!=='to confirm');
-const COL=['#1868DB','#6E5DC6','#1F845A','#C9372C','#B65C02','#0B7A8A','#AE4787','#5B7F24','#2D5AB6','#943D73'];
+const COL=['#2B5BFF','#6E5DC6','#1F845A','#C9372C','#B65C02','#0B7A8A','#AE4787','#5B7F24','#2D5AB6','#943D73'];
 const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 const ini=n=>n.split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const av=(n,sz=24)=>{n=n?fullName(n):'';return n?`<span class="av" style="width:${sz}px;height:${sz}px;background:${COL[hash(n)%COL.length]};font-size:${Math.round(sz*.4)}px" title="${esc(n)}">${esc(ini(n))}</span>`:`<span class="av none" style="width:${sz}px;height:${sz}px" title="Unassigned">${svg('<circle cx="9" cy="7" r="3"/><path d="M3.5 16c0-3 2.5-4.5 5.5-4.5s5.5 1.5 5.5 4.5"/>',Math.round(sz*.7))}</span>`};
@@ -251,8 +253,8 @@ function lineChart(svgEl,labels,series,opt={}){
     if(s.label){const l=pts[pts.length-1];g+=`<circle cx="${l[0]}" cy="${l[1]}" r="4" fill="${s.color}"/><text x="${Math.min(l[0]+8,W-80)}" y="${l[1]-8}" font-size="12" font-weight="600" fill="${s.color}">${esc(s.label)}</text>`}}
   svgEl.innerHTML=g;
 }
-const PALETTE=['#1868DB','#82B536','#E2483D','#BF63F3','#D97008','#2898BD','#AE4787','#6B6E76','#5B7F24','#943D73'];
+const PALETTE=['#2B5BFF','#D7264F','#0F9F6E','#6D4AFF','#F0802A','#0EA5E9','#C2255C','#64748B','#20C997','#9775FA'];
 function donutSvg(rows,size=120){const tot=rows.reduce((s,r)=>s+r[1],0)||1;let a=-Math.PI/2,p='';const R=size/2-10,c=size/2;
   rows.forEach((r,i)=>{if(!r[1])return;const b=a+r[1]/tot*Math.PI*2-0.0001,l=b-a>Math.PI?1:0;p+=`<path d="M${c+R*Math.cos(a)} ${c+R*Math.sin(a)}A${R} ${R} 0 ${l} 1 ${c+R*Math.cos(b)} ${c+R*Math.sin(b)}" stroke="${r[2]||PALETTE[i%PALETTE.length]}" stroke-width="16" fill="none"/>`;a=b});
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Breakdown">${p||`<circle cx="${c}" cy="${c}" r="${R}" stroke="var(--line2)" stroke-width="16" fill="none"/>`}<text x="${c}" y="${c+6}" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${rows.reduce((s,r)=>s+r[1],0)}</text></svg>`}
-const statusColor=(name,cat)=>{const c=lzc(name,cat);return c==='done'?'#22A06B':c==='red'?'#E2483D':c==='purple'?'#8F7EE7':c==='doing'?'#1868DB':'#8C8F97'};
+const statusColor=(name,cat)=>{const c=lzc(name,cat);return c==='done'?'#0F9F6E':c==='red'?'#D7264F':c==='purple'?'#6D4AFF':c==='doing'?'#2B5BFF':'#94A3B8'};
