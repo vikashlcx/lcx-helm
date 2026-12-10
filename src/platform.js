@@ -172,7 +172,38 @@ export function makePlatform(sb, session, me, members) {
     return data;
   }
 
+  async function importExport(exp, say) {
+    if (exp?.format !== 'lcx-helm-export' && exp?.format !== 'lcx-tracker-export') throw new Error('That file is not an LCX Helm export');
+    const moved = {};
+    const files = Object.entries(exp.files || {});
+    let n = 0;
+    for (const [oldId, f] of files) {
+      say(`Uploading attached files ${++n} of ${files.length}…`);
+      const bin = Uint8Array.from(atob(f.base64), (c) => c.charCodeAt(0));
+      const path = 'imported/' + oldId.replace(/[^\w.\-]+/g, '_');
+      const { error } = await sb.storage.from('attachments').upload(path, new Blob([bin], { type: f.type || 'application/octet-stream' }), { upsert: true, contentType: f.type || 'application/octet-stream' });
+      if (!error) moved[oldId] = path;
+    }
+    const docs = exp.docs.map((d) => {
+      if (d.coll === 'issues' && Array.isArray(d.data.attachments)) d.data.attachments = d.data.attachments.map((a) => (moved[a.id] ? { ...a, id: moved[a.id] } : a));
+      return { coll: d.coll, id: String(d.id), data: d.data };
+    });
+    for (const [id, name] of Object.entries(exp.names || {})) if (!docs.some((d) => d.coll === 'userlinks' && d.id === id)) docs.push({ coll: 'userlinks', id, data: { name } });
+    for (let i = 0; i < docs.length; i += 200) {
+      say(`Saving records ${Math.min(i + 200, docs.length)} of ${docs.length}…`);
+      const { error } = await sb.from('docs').upsert(docs.slice(i, i + 200));
+      if (error) throw new Error(friendly(error));
+    }
+    // show the imported data straight away
+    for (const name of new Set(docs.map((d) => d.coll))) {
+      const c = coll(name); c.loading = null; c.seen.clear(); c.rows.clear();
+      if (c.cbs.length || [...docCbs.keys()].some((k) => k.startsWith(name + '/'))) await load(name).catch(() => {});
+    }
+    return { records: docs.length, files: Object.keys(moved).length, missed: files.length - Object.keys(moved).length };
+  }
+
   window.LCX = {
+    importExport,
     me: () => me,
     members: () => team,
     reloadMembers,

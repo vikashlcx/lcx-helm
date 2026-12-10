@@ -90,7 +90,7 @@ function setPassword(name) {
       if (pw.length < 10) return err('Use at least 10 characters.');
       if (pw !== pw2) return err('The two passwords are different.');
       busy(true, 'Save password');
-      const { error } = await sb.auth.updateUser({ password: pw });
+      const { error } = await sb.auth.updateUser({ password: pw, data: { must_change_password: false } });
       busy(false, 'Save password');
       if (error) return err(error.message);
       mustSetPassword = false; tidyUrl(); next();
@@ -160,6 +160,7 @@ async function next() {
   const { data: me } = await sb.from('members').select('user_id,email,name,role,active').eq('user_id', session.user.id).maybeSingle();
   if (!me || !me.active) { noAccess(session.user.email); return; }
 
+  if (session.user.user_metadata?.must_change_password) mustSetPassword = true;
   if (mustSetPassword) { setPassword(hashType === 'invite' || flow === 'invite' ? me.name : ''); return; }
 
   const { data: lvl } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();

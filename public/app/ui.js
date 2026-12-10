@@ -82,7 +82,7 @@ document.addEventListener('keydown',e=>{
 
 /* ===== work item view ===== */
 function openItem(id){if(!S.issues.has(id))return;const it=S.issues.get(id);if(projOf(it)!==curProj){setProj(projOf(it));render()}openId=id;itab='all';editDesc=false;linkForm=false;pushRecent('item',id);renderIssue();$('#scrim').classList.add('on');document.body.style.overflow='hidden';if(location.hash!=='#i-'+id)history.replaceState(null,'','#i-'+id)}
-window.LCX_onBlob=()=>{if(openId)renderIssue()};
+window.LCX_onBlob=()=>{render();if(openId)renderIssue()};
 function closeIssue(){openId=null;$('#scrim').classList.remove('on');document.body.style.overflow='';if(location.hash.startsWith('#i-'))history.replaceState(null,'','#'+lastView);render()}
 const logged=it=>(it.worklog||[]).reduce((t,w)=>t+(+w.hours||0),0);
 function linkRows(it){const out=[];for(const l of it.links||[]){const o=S.issues.get(l.to);if(o)out.push({label:LINKS[l.type]?.[0]||l.type,o,own:true,l})}
@@ -102,7 +102,7 @@ function renderIssue(){
   const row=(l,h)=>`<span>${l}</span><div>${h}</div>`;
   const parentOpts=it.kind==='subtask'?all().filter(x=>projOf(x)===pid&&!['subtask','epic'].includes(x.kind)&&x.id!==it.id).map(x=>x.key):epicsOf(pid).map(x=>x.key);
   const act=[...(itab==='all'||itab==='comments'?cm.map(c=>({t:c.at,k:'c',c})):[]),...(itab==='all'||itab==='history'?(it.history||[]).map(h=>({t:h.t,k:'h',h})):[]),...(itab==='all'||itab==='worklog'?(it.worklog||[]).map(x=>({t:x.at,k:'w',x})):[])].sort((a,b)=>a.t<b.t?1:-1);
-  d.innerHTML=`<div class="ihead"><span class="note who" style="gap:6px"><span class="spav" style="background:${esc(p.color||'#1868DB')}">${esc(p.key.slice(0,2))}</span>${esc(p.name)} /</span>${parentIt?`<a href="#" data-open="${esc(parentIt.id)}" class="who note" style="gap:4px">${IC[parentIt.kind]}${esc(parentIt.key)}</a><span class="note">/</span>`:''}<span class="who" style="gap:4px">${IC[it.kind]||IC.task}<a href="#" id="d_copy" class="key" title="Copy link">${esc(it.key)}</a></span><span style="flex:1"></span>
+  d.innerHTML=`<div class="ihead"><span class="note who" style="gap:6px">${spIcon(p)}${esc(p.name)} /</span>${parentIt?`<a href="#" data-open="${esc(parentIt.id)}" class="who note" style="gap:4px">${IC[parentIt.kind]}${esc(parentIt.key)}</a><span class="note">/</span>`:''}<span class="who" style="gap:4px">${IC[it.kind]||IC.task}<a href="#" id="d_copy" class="key" title="Copy link">${esc(it.key)}</a></span><span style="flex:1"></span>
    ${me?`<button class="btn sub" id="d_watch" title="${w?'Stop watching':'Start watching'}">${svg('<path d="M1.5 9S4.5 3.5 9 3.5 16.5 9 16.5 9 13.5 14.5 9 14.5 1.5 9 1.5 9z"/><circle cx="9" cy="9" r="2.5"/>')} ${(it.watchers||[]).length}${w?' · Watching':''}</button>`:''}
    <details style="position:relative"><summary class="btn sub" style="list-style:none" aria-label="More actions">•••</summary><div class="pop menu on" style="position:absolute;right:0;top:36px;width:220px;padding:6px 0">
     ${canWrite()?`<button data-act="flag">${it.flagged?'Remove flag':'Add flag'}</button><button data-act="log">Log work</button><button data-act="clone">Clone</button><button data-act="move">Move to another space</button>`:''}<button data-act="star">${isStar('items',it.id)?'Remove star':'Star'}</button><button data-act="copy">Copy link</button>${isAdmin()?'<div class="sep"></div><button data-act="delete" style="color:var(--red)">Delete</button>':''}</div></details>
@@ -342,11 +342,13 @@ main.addEventListener('click',e=>{
   if(t.dataset.editdoc){const d=S.docs.find(x=>x._id===t.dataset.editdoc);form('Edit page link',docF,d,o=>upsert('docs','docs',d._id,o),()=>{S.docs=S.docs.filter(x=>x._id!==d._id);remove('docs/'+d._id)});return}
   const el=c('[data-editlaunch]');if(el){if(!canWrite())return;const l=S.launches.find(x=>x.code===el.dataset.editlaunch);form('Edit '+l.code,lauF,l,o=>{for(const k of['target','start'])o[k]=/^\d{4}-\d\d-\d\d$/.test(o[k])?o[k]:null;upsert('launches','launches',l._id,o)});return}
   if(t.id==='exportAll'){exportAll();return}
+  if(t.id==='importPick'){$('#importFile').click();return}
   if(t.id==='inviteAcct'){const have=new Set(LCX.members().map(m=>m.email.toLowerCase()));const cand=S.team.filter(m=>!m.email||!have.has(m.email.toLowerCase()));
-    form('Invite people',[['name','Full name','list',cand.map(m=>m.name),1],['email','Work email','text','',1],['role','Role','select',[['member','Member'],['viewer','Viewer'],['admin','Admin']]]],{role:'member'},o=>{
+    form('Add a person',[['name','Full name','list',cand.map(m=>m.name),1],['email','Work email','text','',1],['role','Role','select',[['member','Member'],['viewer','Viewer'],['admin','Admin']]],['how','How they get in','select',[['password','I set a temporary password'],['email','Send them an invite email']]],['password','Temporary password (at least 10 characters)','wide']],{role:'member',how:'password',password:Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('').replace(/(.{3})(?=.)/g,'$1-')},o=>{
       if(!o.name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){toast('Enter a name and a valid email');return false}
-      LCX.invoke('invite',{name:o.name,email:o.email,role:o.role}).then(()=>{toast('Invite sent to '+o.email);LCX.reloadMembers().then(render)},e=>toast(e.message||String(e)))},null,'They get an email to set a password, then set up a two-factor code. Or they can sign in with Google using this email.','Send invite');
-    const nm=$('#mform').elements.name;nm.addEventListener('change',()=>{const m=S.team.find(x=>x.name===nm.value);if(m?.email)$('#mform').elements.email.value=m.email});return}
+      if(o.how==='password'&&o.password.length<10){toast('The temporary password needs at least 10 characters');return false}
+      LCX.invoke('invite',{name:o.name,email:o.email,role:o.role,password:o.how==='password'?o.password:''}).then(()=>{toast(o.how==='password'?`Account ready. Send ${o.email} the address and temporary password.`:'Invite sent to '+o.email);LCX.reloadMembers().then(render)},e=>toast(e.message||String(e)))},null,'With a temporary password, share it with them yourself. They choose their own password and set up a two-factor code the first time they sign in. Invite emails need an email sender set up in Supabase.','Add');
+    const nm=$('#mform').elements.name;nm.addEventListener('change',()=>{const m=S.team.find(x=>x.name===nm.value);const em=$('#mform').elements.email;if(m?.email&&!em.value.trim())em.value=m.email});return}
   const ab=c('[data-acct]');if(ab){ab.closest('details')?.removeAttribute('open');const a=ab.dataset.acct,uid=ab.dataset.uid,m=LCX.members().find(x=>x.user_id===uid);if(!m)return;
     const go=()=>LCX.invoke(a,{user_id:uid,active:ab.dataset.active}).then(()=>{toast({resend:'Invite sent again',reset_mfa:'Two-factor reset. They set it up again at next sign-in.',set_active:'Saved',remove:'Account removed'}[a]);LCX.reloadMembers().then(render)},e=>toast(e.message||String(e)));
     if(a==='remove')form(`Remove ${m.name}'s account?`,[],{},()=>{go()},null,'They can no longer sign in. Their work items, comments and history stay.','Delete');
@@ -355,6 +357,7 @@ main.addEventListener('click',e=>{
   if(t.id==='addPerson'){form('Add person',perF,{},o=>{o.aliases=csv(o.aliases);if(!o.name)return false;S.team.push(o);if(put('meta/team',{members:S.team}))renderMe()});return}
   if(t.dataset.editperson){e.stopPropagation();const i=+t.dataset.editperson,m=S.team[i];form('Edit '+m.name,perF,{...m,aliases:(m.aliases||[]).join(', ')},o=>{o.aliases=csv(o.aliases);S.team[i]=o;put('meta/team',{members:S.team})},()=>{S.team.splice(i,1);put('meta/team',{members:S.team})});return}
   if(t.id==='addProj'){addProject();return}
+  const si=c('[data-spicon]');if(si){const k=si.dataset.spicon;if(k==='letters')saveProject({icon:''});else if(k==='lcx')saveProject({icon:LCX_MARK});else $('#spIconFile').click();return}
   if(t.id==='ps_save'){saveProject({name:$('#ps_name').value.trim()||P().name,lead:$('#ps_lead').value.trim(),color:$('#ps_color').value,description:$('#ps_desc').value.trim()});toast('Saved');return}
   if(t.id==='ps_compsSave'){saveProject({components:csv($('#ps_comps').value)});toast('Components saved');return}
   if(t.id==='addVer'){form('Create version',verF,{},o=>{if(!o.name)return false;if((P().versions||[]).some(v=>v.name===o.name)){toast('That version exists');return false}saveProject({versions:[...(P().versions||[]),o]})},null,'','Create');return}
@@ -382,6 +385,9 @@ main.addEventListener('keydown',e=>{const t=e.target;
   if(e.key==='Enter'&&t.dataset.qadd!=null&&t.value.trim()){const it=createIssue({title:t.value.trim(),sprint:t.dataset.qadd,project:curProj});if(it){toast(it.key+' created');t.value='';t.blur();render();setTimeout(()=>document.querySelector(`[data-qadd="${CSS.escape(t.dataset.qadd)}"]`)?.focus(),30)}}});
 main.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.acctrole){LCX.setRole(t.dataset.acctrole,t.value).then(()=>toast('Role changed'),e=>{toast(e.message||String(e));LCX.reloadMembers().then(render)});return}
+  if(t.id==='importFile'&&t.files[0]){const say=x=>{window.__importMsg=x;const m=$('#importMsg');if(m)m.textContent=x};const f=t.files[0];t.value='';say('Reading the file…');
+    f.text().then(txt=>LCX.importExport(JSON.parse(txt),say)).then(r=>{say(`Done. Imported ${plural(r.records,'record')} and ${plural(r.files,'file')}${r.missed?`; ${r.missed} files could not be copied`:''}.`);toast('Import finished')},e=>say('Import stopped: '+(e.message||e)));return}
+  if(t.id==='spIconFile'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>2*1024*1024){toast('Use an image under 2 MB');return}toast('Uploading…');assets.upload(f).then(r=>{saveProject({icon:'blob:'+r.id});toast('Space icon updated')},e=>toast('Upload failed: '+(e.message||e)));return}
   if(t.id==='groupSel'){groupBy=t.value;ls.set('group',groupBy);render();return}
   if(t.id==='swimSel'){swim=t.value;ls.set('swim',swim);render();return}
   if(t.id==='repSprint'){repSprint=t.value;render();return}

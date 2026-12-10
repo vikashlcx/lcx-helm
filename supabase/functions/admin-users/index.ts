@@ -1,11 +1,10 @@
 // LCX Helm: account management for admins.
 // Deploy: supabase functions deploy admin-users
-// Needs these secrets (Supabase sets the first three for you):
-//   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, SITE_URL (e.g. https://helm.lcx.com)
+// Needs these secrets (Supabase sets the first two for you):
+//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SITE_URL (e.g. https://helm.lcx.com)
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
-const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SITE = Deno.env.get("SITE_URL") ?? "";
 const ROLES = ["admin", "member", "viewer"];
@@ -25,14 +24,13 @@ Deno.serve(async (req) => {
   // who is asking: must be an active admin who has passed two-factor
   const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer /, "");
   if (!jwt) return reply({ error: "Sign in first" }, 401);
-  const asCaller = createClient(URL_, ANON, { global: { headers: { Authorization: `Bearer ${jwt}` } } });
-  const { data: who, error: whoErr } = await asCaller.auth.getUser(jwt);
+  const admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
+  const { data: who, error: whoErr } = await admin.auth.getUser(jwt);
   if (whoErr || !who?.user) return reply({ error: "Session expired, sign in again" }, 401);
   let aal = "aal1";
   try { aal = JSON.parse(atob(jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal ?? "aal1"; } catch { /* keep aal1 */ }
   if (aal !== "aal2") return reply({ error: "Finish the two-factor step first" }, 403);
 
-  const admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
   const { data: me } = await admin.from("members").select("role,active").eq("user_id", who.user.id).maybeSingle();
   if (!me || !me.active || me.role !== "admin") return reply({ error: "Only admins can manage accounts" }, 403);
 
@@ -48,10 +46,13 @@ Deno.serve(async (req) => {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !name) return reply({ error: "Enter a name and a valid email" }, 400);
       const { data: exists } = await admin.from("members").select("user_id").eq("email", email).maybeSingle();
       if (exists) return reply({ error: "That person already has an account" }, 409);
-      const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
-        redirectTo: SITE ? `${SITE}/?flow=invite` : undefined,
-        data: { name },
-      });
+      // with a temporary password the account works straight away and no email is sent;
+      // without one, Supabase emails an invite link
+      const temp = String(body.password ?? "");
+      if (temp && temp.length < 10) return reply({ error: "The temporary password needs at least 10 characters" }, 400);
+      const { data, error } = temp
+        ? await admin.auth.admin.createUser({ email, password: temp, email_confirm: true, user_metadata: { name, must_change_password: true } })
+        : await admin.auth.admin.inviteUserByEmail(email, { redirectTo: SITE ? `${SITE}/?flow=invite` : undefined, data: { name } });
       if (error) return reply({ error: error.message }, 400);
       const { error: insErr } = await admin.from("members").insert({
         user_id: data.user.id, email, name, role, active: true, invited_by: who.user.id,
