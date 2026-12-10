@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1D2125);--side:light-dark(#fff,#1D2125);--sunken:light-dark(#F7F8F9,#161A1D);--ink:light-dark(#292A2E,#CECFD2);--head:light-dark(#172B4D,#DEE4EA);--sub:light-dark(#505258,#A9ABAF);--mute:light-dark(#6B6E76,#8C8F97);--line:light-dark(#0B120E24,#E3E4F21F);--line2:light-dark(#DDDEE1,#3D3F43);--hover:light-dark(#0515240F,#CECED912);--press:light-dark(#0B120E24,#E3E4F21F);--card:light-dark(#fff,#242528);--blue:light-dark(#1868DB,#669DF1);--blueBg:light-dark(#E9F2FE,#1C2B42);--red:light-dark(#C9372C,#FD9891);--green:light-dark(#1F845A,#7EE2B8);--amber:light-dark(#B38600,#F5CD47);--purple:light-dark(#6E5DC6,#B8ACF6);--shadow:0 1px 1px light-dark(#1E1F2140,#01040480),0 0 1px light-dark(#1E1F214F,#01040480);--overlay:0 8px 12px light-dark(#1E1F2126,#0104045C),0 0 1px light-dark(#1E1F214F,#01040480)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -284,9 +284,12 @@ body.authing .mbar,body.authing .shell{display:none}
   --overlay:0 18px 48px light-dark(#0D123026,#000000AA),0 0 0 1px light-dark(#0D12300F,#FFFFFF12);
   --r:12px;
 }
-body{font:14px/21px "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--canvas);letter-spacing:-.005em}
-h1,h2,h3{font-weight:700;letter-spacing:-.02em}h1{font-size:26px;line-height:32px}
-.key,kbd,.jql,code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+/* Apple devices show San Francisco, their own system font (the one apple.com uses). Everyone else gets Inter,
+   the closest free match, with optical sizes like SF Text and SF Display. */
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;font-optical-sizing:auto;background:var(--canvas);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+h1,h2,.kpi b,.ttl,.scene .tag b,.brandmark,.auth .brand{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,"Segoe UI",sans-serif}
+h1,h2,h3{font-weight:600;letter-spacing:-.022em}h1{font-size:28px;line-height:1.14;letter-spacing:-.028em}h2{letter-spacing:-.016em}
+.key,kbd,.jql,code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace}
 .key{font-size:11.5px;font-weight:500;color:var(--mute);letter-spacing:0}
 
 /* ---- shell and side rail ---- */
@@ -297,13 +300,13 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}h1{font-size:26px;line-height:32p
 .railtop{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 6px}
 .brandmark{display:flex;align-items:center;gap:10px;color:#fff;font-size:17px;font-weight:600;text-decoration:none!important;letter-spacing:-.01em}
 .brandmark img{width:28px;height:28px;filter:drop-shadow(0 2px 6px #2B5BFF66)}
-.brandmark b{font-weight:800;background:linear-gradient(90deg,#8FA8FF,#FF8FA6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brandmark b{font-weight:700;background:linear-gradient(90deg,#8FA8FF,#FF8FA6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .rail .gsearch{width:auto;position:relative}
 .rail .gsearch input{height:38px;border-radius:10px;border:1px solid #FFFFFF1F;background:#FFFFFF0F;color:#fff;padding:0 34px 0 34px;font-size:13.5px}
 .rail .gsearch input::placeholder{color:#9AA1C9}.rail .gsearch input:focus{outline:none;border-color:#7B98FF;background:#FFFFFF17}
 .rail .gsearch>svg{position:absolute;left:12px;top:12px;color:#9AA1C9}
 .rail .gsearch .k{position:absolute;right:8px;top:9px}
-.k{font:11px/18px "JetBrains Mono",monospace;min-width:20px;padding:0 5px;border-radius:5px;border:1px solid #FFFFFF26;background:#FFFFFF0F;color:#AEB4D8;text-align:center}
+.k{font:11px/18px ui-monospace,"SF Mono","JetBrains Mono",monospace;min-width:20px;padding:0 5px;border-radius:5px;border:1px solid #FFFFFF26;background:#FFFFFF0F;color:#AEB4D8;text-align:center}
 .sres{top:44px;width:min(440px,80vw);border-radius:12px;color:var(--ink);padding:8px 0}
 .newbtn{height:40px;border:0;border-radius:10px;background:var(--grad);color:#fff;font-weight:700;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;box-shadow:0 6px 18px #2B5BFF40}
 .newbtn:hover{filter:brightness(1.08)}.newbtn span{flex:1;text-align:left}.newbtn .k{border-color:#FFFFFF40;background:#FFFFFF1F;color:#fff}
@@ -386,7 +389,7 @@ main{padding-bottom:64px}
 .cardx{padding:20px}
 .kpi{padding:18px 20px;position:relative;overflow:hidden}
 .kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--grad)}
-.kpi b{font-size:30px;line-height:36px;font-weight:800;letter-spacing:-.03em}
+.kpi b{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.032em}
 .bar{height:8px;border-radius:999px;background:light-dark(#E8EAF3,#232842)}.bar i{background:var(--grad)}
 .grid th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);border-bottom:1px solid var(--line2)}
 .grid td{border-bottom:1px solid var(--line2);padding:9px 8px}
@@ -429,7 +432,7 @@ main{padding-bottom:64px}
 @keyframes slidein{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
 .ihead{padding:18px 24px 6px 28px;border-bottom:1px solid var(--line2)}
 .ibody{padding:18px 28px 32px}
-.ttl{font-size:26px;line-height:32px;font-weight:800;letter-spacing:-.02em;min-height:44px;field-sizing:content}
+.ttl{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.028em;min-height:44px;field-sizing:content}
 .det>summary::after{content:"▾";transform:none}
 .dl>span{font-size:13px}
 .stbtn{border-radius:999px}
@@ -445,7 +448,7 @@ main{padding-bottom:64px}
 .auth{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:0;background:var(--canvas);place-items:stretch}
 body.authing .auth{display:grid}
 .auth .box{align-self:center;justify-self:center;margin:24px;box-shadow:var(--overlay);border-radius:20px;background:var(--card)}
-.auth .brand{font-size:22px;font-weight:800}
+.auth .brand{font-size:22px;font-weight:600;letter-spacing:-.02em}
 .auth input{border-radius:10px}
 .auth .btn.pri{background:var(--grad);color:#fff}
 
@@ -480,7 +483,7 @@ body.authing .auth{display:grid}
 @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes bob{50%{transform:translateY(-10px)}}
 .scene .tag{position:absolute;left:56px;bottom:56px;right:56px;max-width:460px;color:#DDE2FF;z-index:2}
-.scene .tag b{display:block;font-size:34px;line-height:40px;font-weight:800;letter-spacing:-.02em;color:#fff;margin-bottom:10px}
+.scene .tag b{display:block;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-.03em;color:#fff;margin-bottom:10px}
 .scene .tag b span{display:inline-block;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
 .scene .tag b span:nth-child(2){animation-delay:.15s;background:linear-gradient(90deg,#9DB2FF,#FF8FA6,#9DB2FF);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .7s .15s cubic-bezier(.2,.8,.2,1) both,shine 6s 1s linear infinite}
 .scene .tag .sub{display:block;animation:rise .7s .35s cubic-bezier(.2,.8,.2,1) both}
