@@ -49,8 +49,9 @@
         if (!(aal2() && role())) return { data: [], error: null };
         let rows = [...docs].filter(([p]) => p.startsWith(coll + '/')).map(([p, d]) => ({ id: p.slice(coll.length + 1), data: JSON.parse(JSON.stringify(d)) }));
         rows.sort((a, b) => a.id < b.id ? -1 : 1);
+        if (id) rows = rows.filter((r) => r.id === id);
         if (st.range) rows = rows.slice(st.range[0], st.range[1] + 1);
-        return { data: rows, error: null };
+        return { data: st.single ? rows[0] || null : rows, error: null };
       }
       if (st.op === 'upsert') {
         for (const b of [].concat(st.body)) { if (!canWrite(b.coll)) return { error: { message: 'new row violates row-level security policy' } }; docs.set(b.coll + '/' + b.id, b.data); } return { data: null, error: null };

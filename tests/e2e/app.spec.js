@@ -159,3 +159,24 @@ test('the side rail collapses, and the phone menu opens and closes', async ({ pa
   await page.click('#mobNew');
   await expect(page.locator('#modal')).toHaveClass(/on/);
 });
+
+test('import adds epics and links items without overwriting what is already set', async ({ page }) => {
+  await signIn(page, 'admin@example.com', 'admin-pass-1234');
+  const file = { format: 'lcx-helm-export', version: 1, docs: [
+    { coll: 'issues', id: 'epic-x', data: { key: 'EP-X', kind: 'epic', project: 'lib', title: 'Test epic', status: 'Done', labels: ['delivered-launch'] } },
+    { coll: 'issues', id: 't-1', mode: 'merge', fill: true, ifMissing: 'skip', data: { parent: 'epic-x', version: 'Should not replace' } },
+    { coll: 'issues', id: 'gone', mode: 'merge', fill: true, ifMissing: 'skip', data: { parent: 'epic-x' } },
+    { coll: 'projects', id: 'lib', mode: 'merge', ifMissing: 'skip', unionBy: { versions: 'name' }, data: { versions: [{ name: 'R1', released: true }] } },
+  ], files: {}, names: {} };
+  await page.evaluate(() => { window.__docs.set('issues/t-1', { ...window.__docs.get('issues/t-1'), version: 'Mine' }); location.hash = 'settings'; });
+  await page.click('[data-settab=data]');
+  await page.setInputFiles('#importFile', { name: 'demo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await expect(page.locator('#importMsg')).toContainText('Done');
+  await expect(page.locator('#importMsg')).toContainText('1 skipped');
+  const t1 = await page.evaluate(() => window.__docs.get('issues/t-1'));
+  expect(t1.parent).toBe('epic-x');
+  expect(t1.version).toBe('Mine');
+  expect(t1.title).toBe('Write release notes');
+  expect(await page.evaluate(() => window.__docs.get('projects/lib').versions.map((v) => v.name))).toEqual(['R1']);
+  expect(await page.evaluate(() => window.__docs.get('projects/lib').statuses.length)).toBe(5);
+});

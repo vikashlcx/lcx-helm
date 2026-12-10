@@ -184,10 +184,18 @@ export function makePlatform(sb, session, me, members) {
       const { error } = await sb.storage.from('attachments').upload(path, new Blob([bin], { type: f.type || 'application/octet-stream' }), { upsert: true, contentType: f.type || 'application/octet-stream' });
       if (!error) moved[oldId] = path;
     }
-    const docs = exp.docs.map((d) => {
+    // "merge" entries add to a record that is already here instead of replacing it:
+    // fill = only set fields that are empty now; unionBy = add to a list, matching on that field
+    let merged = 0, skipped = 0;
+    const docs = [];
+    for (const d of exp.docs) {
       if (d.coll === 'issues' && Array.isArray(d.data.attachments)) d.data.attachments = d.data.attachments.map((a) => (moved[a.id] ? { ...a, id: moved[a.id] } : a));
-      return { coll: d.coll, id: String(d.id), data: d.data };
-    });
+      if (d.mode !== 'merge') { docs.push({ coll: d.coll, id: String(d.id), data: d.data }); continue; }
+      const { data: cur } = await sb.from('docs').select('data').eq('coll', d.coll).eq('id', String(d.id)).maybeSingle();
+      if (!cur) { if (d.ifMissing === 'skip') { skipped++; continue; } docs.push({ coll: d.coll, id: String(d.id), data: d.data }); continue; }
+      docs.push({ coll: d.coll, id: String(d.id), data: mergeData(cur.data || {}, d.data, d) });
+      merged++;
+    }
     for (const [id, name] of Object.entries(exp.names || {})) if (!docs.some((d) => d.coll === 'userlinks' && d.id === id)) docs.push({ coll: 'userlinks', id, data: { name } });
     for (let i = 0; i < docs.length; i += 200) {
       say(`Saving records ${Math.min(i + 200, docs.length)} of ${docs.length}…`);
@@ -199,7 +207,7 @@ export function makePlatform(sb, session, me, members) {
       const c = coll(name); c.loading = null; c.seen.clear(); c.rows.clear();
       if (c.cbs.length || [...docCbs.keys()].some((k) => k.startsWith(name + '/'))) await load(name).catch(() => {});
     }
-    return { records: docs.length, files: Object.keys(moved).length, missed: files.length - Object.keys(moved).length };
+    return { records: docs.length, merged, skipped, files: Object.keys(moved).length, missed: files.length - Object.keys(moved).length };
   }
 
   window.LCX = {
@@ -233,6 +241,18 @@ export function makePlatform(sb, session, me, members) {
       throw new Error('Not available: ' + name);
     },
   };
+}
+
+export function mergeData(cur, add, opt = {}) {
+  const out = { ...cur };
+  const empty = (v) => v == null || v === '' || (Array.isArray(v) && !v.length);
+  for (const [k, v] of Object.entries(add)) {
+    const by = opt.unionBy && opt.unionBy[k];
+    if (by && Array.isArray(cur[k]) && Array.isArray(v)) out[k] = [...cur[k].filter((x) => !v.some((y) => y[by] === x[by])), ...v];
+    else if (opt.fill && !empty(cur[k])) continue;
+    else out[k] = v;
+  }
+  return out;
 }
 
 function friendly(e) {

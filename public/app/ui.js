@@ -388,7 +388,7 @@ main.addEventListener('keydown',e=>{const t=e.target;
 main.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.acctrole){LCX.setRole(t.dataset.acctrole,t.value).then(()=>toast('Role changed'),e=>{toast(e.message||String(e));LCX.reloadMembers().then(render)});return}
   if(t.id==='importFile'&&t.files[0]){const say=x=>{window.__importMsg=x;const m=$('#importMsg');if(m)m.textContent=x};const f=t.files[0];t.value='';say('Reading the file…');
-    f.text().then(txt=>LCX.importExport(JSON.parse(txt),say)).then(r=>{say(`Done. Imported ${plural(r.records,'record')} and ${plural(r.files,'file')}${r.missed?`; ${r.missed} files could not be copied`:''}.`);toast('Import finished')},e=>say('Import stopped: '+(e.message||e)));return}
+    f.text().then(txt=>LCX.importExport(JSON.parse(txt),say)).then(r=>{say(`Done. Imported ${plural(r.records,'record')}${r.merged?` (${r.merged} updated in place)`:''} and ${plural(r.files,'file')}${r.skipped?`; ${r.skipped} skipped because they are not here`:''}${r.missed?`; ${r.missed} files could not be copied`:''}.`);toast('Import finished')},e=>say('Import stopped: '+(e.message||e)));return}
   if(t.id==='spIconFile'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>2*1024*1024){toast('Use an image under 2 MB');return}toast('Uploading…');assets.upload(f).then(r=>{saveProject({icon:'blob:'+r.id});toast('Workspace icon updated')},e=>toast('Upload failed: '+(e.message||e)));return}
   if(t.id==='groupSel'){groupBy=t.value;ls.set('group',groupBy);render();return}
   if(t.id==='swimSel'){swim=t.value;ls.set('swim',swim);render();return}

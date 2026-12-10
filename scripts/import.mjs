@@ -51,6 +51,19 @@ if (file) {
     if (!exp.docs.some((d) => d.coll === 'userlinks' && d.id === id)) exp.docs.push({ coll: 'userlinks', id, data: { name } });
   }
 
+  // "merge" entries add to a record that already exists (see src/platform.js mergeData)
+  const empty = (v) => v == null || v === '' || (Array.isArray(v) && !v.length);
+  const mergeData = (cur, add, opt) => { const out = { ...cur }; for (const [k, v] of Object.entries(add)) { const by = opt.unionBy && opt.unionBy[k];
+    if (by && Array.isArray(cur[k]) && Array.isArray(v)) out[k] = [...cur[k].filter((x) => !v.some((y) => y[by] === x[by])), ...v];
+    else if (opt.fill && !empty(cur[k])) continue; else out[k] = v; } return out; };
+  const rows = [];
+  for (const d of exp.docs) {
+    if (d.mode !== 'merge') { rows.push(d); continue; }
+    const { data: cur } = await sb.from('docs').select('data').eq('coll', d.coll).eq('id', String(d.id)).maybeSingle();
+    if (!cur) { if (d.ifMissing !== 'skip') rows.push(d); continue; }
+    rows.push({ coll: d.coll, id: d.id, data: mergeData(cur.data || {}, d.data, d) });
+  }
+  exp.docs = rows;
   for (let i = 0; i < exp.docs.length; i += 500) {
     const batch = exp.docs.slice(i, i + 500).map((d) => ({ coll: d.coll, id: String(d.id), data: d.data }));
     const { error } = await sb.from('docs').upsert(batch);
