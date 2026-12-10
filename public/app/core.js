@@ -16,7 +16,9 @@ const nf=new Intl.NumberFormat('en-US');
 const safeUrl=u=>/^https:\/\//i.test(u||'')?u:null;
 const blobUrl=id=>window.LCX?LCX.blobUrl(id):'/_blob/'+encodeURIComponent(id);
 const LCX_MARK='brand/lcx-mark.svg';
-const spIcon=p=>p&&p.icon?`<span class="spav img"><img src="${esc(p.icon.startsWith('blob:')?blobUrl(p.icon.slice(5)):p.icon)}" alt=""></span>`:`<span class="spav" style="background:${esc((p&&p.color)||'#1868DB')}">${esc(((p&&p.key)||'').slice(0,2))}</span>`;
+// every space shows the LCX logo unless an admin picks letters or uploads its own image
+const spImg=p=>!p||!p.icon?LCX_MARK:p.icon==='letters'?'':p.icon.startsWith('blob:')?blobUrl(p.icon.slice(5)):p.icon;
+const spIcon=p=>spImg(p)?`<span class="spav img"><img src="${esc(spImg(p))}" alt=""></span>`:`<span class="spav" style="background:${esc((p&&p.color)||'#1868DB')}">${esc(((p&&p.key)||'').slice(0,2))}</span>`;
 const ls={get(k,d){try{const v=localStorage.getItem('lcx.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lcx.'+k,JSON.stringify(v))}catch(e){}}};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const csv=s=>(Array.isArray(s)?s:String(s||'').split(',')).map(x=>String(x).trim()).filter(Boolean);

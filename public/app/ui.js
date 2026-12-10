@@ -357,7 +357,7 @@ main.addEventListener('click',e=>{
   if(t.id==='addPerson'){form('Add person',perF,{},o=>{o.aliases=csv(o.aliases);if(!o.name)return false;S.team.push(o);if(put('meta/team',{members:S.team}))renderMe()});return}
   if(t.dataset.editperson){e.stopPropagation();const i=+t.dataset.editperson,m=S.team[i];form('Edit '+m.name,perF,{...m,aliases:(m.aliases||[]).join(', ')},o=>{o.aliases=csv(o.aliases);S.team[i]=o;put('meta/team',{members:S.team})},()=>{S.team.splice(i,1);put('meta/team',{members:S.team})});return}
   if(t.id==='addProj'){addProject();return}
-  const si=c('[data-spicon]');if(si){const k=si.dataset.spicon;if(k==='letters')saveProject({icon:''});else if(k==='lcx')saveProject({icon:LCX_MARK});else $('#spIconFile').click();return}
+  const si=c('[data-spicon]');if(si){const k=si.dataset.spicon;if(k==='letters')saveProject({icon:'letters'});else if(k==='lcx')saveProject({icon:LCX_MARK});else $('#spIconFile').click();return}
   if(t.id==='ps_save'){saveProject({name:$('#ps_name').value.trim()||P().name,lead:$('#ps_lead').value.trim(),color:$('#ps_color').value,description:$('#ps_desc').value.trim()});toast('Saved');return}
   if(t.id==='ps_compsSave'){saveProject({components:csv($('#ps_comps').value)});toast('Components saved');return}
   if(t.id==='addVer'){form('Create version',verF,{},o=>{if(!o.name)return false;if((P().versions||[]).some(v=>v.name===o.name)){toast('That version exists');return false}saveProject({versions:[...(P().versions||[]),o]})},null,'','Create');return}
