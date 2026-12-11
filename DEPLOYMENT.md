@@ -59,7 +59,7 @@ The version and commit show at the bottom of your profile menu, for example "LCX
 - **Manual rollback in one click.** Actions tab → **Roll back production** → Run workflow. It takes seconds, needs no rebuild, and asks for the reason.
 - **Expand-only database changes.** Migrations only add tables, columns and rules. The version that is live keeps working while the new one is checked, and after a rollback. To remove or rename something, do it in two releases: first stop using it, then remove it in a later release.
 - **Staging before production.** Every change on `main` runs on staging first.
-- **Canary (optional, needs Vercel Pro).** Turn on the stages once with `npx vercel rolling-release update --enable --advancement-type=automatic --stage=10,5m --stage=50,10m`, then set the repository variable `CANARY_ROLLOUT` to `true`. The new version then gets 10% of visitors for 5 minutes, then 50% for 10 minutes, then everyone.
+- **Canary (not used on the free plan; needs Vercel Pro).** Turn on the stages once with `npx vercel rolling-release update --enable --advancement-type=automatic --stage=10,5m --stage=50,10m`, then set the repository variable `CANARY_ROLLOUT` to `true`. The new version then gets 10% of visitors for 5 minutes, then 50% for 10 minutes, then everyone.
 - **Releases one at a time.** Two production deploys never run at once.
 
 ## One-time set-up
@@ -127,12 +127,13 @@ Never add the Supabase service role key to GitHub or Vercel.
 
 Repo → Settings → Actions → General → Workflow permissions: tick **Allow GitHub Actions to create and approve pull requests**.
 
-### 6. Protect main
+### 6. Protecting main (not on the free plan)
 
-Repo → Settings → Rules → Rulesets → New branch ruleset for `main`:
-- Require a pull request before merging
-- Require status checks to pass: **Commit checks**, **Build**, **Browser tests**, **Database access rules**, **Dependency audit**
-- Block force pushes
+GitHub Free doesn't offer protected branches or required checks for private repos. So GitHub won't stop a merge when a check is red. Two things still keep production safe:
+- The production deploy only runs after the full test run on `main` has passed, so a broken change can't go live.
+- Production only changes when you merge the release pull request.
+
+Habit to keep: only merge a pull request once all its checks are green.
 
 ### 7. First production deploy
 
@@ -150,8 +151,13 @@ Actions → **Release** → Run workflow → tick "Deploy the current main to pr
 
 The health check runs only when you start it. To run it every hour later, uncomment the schedule lines at the top of `.github/workflows/health.yml`.
 
-## Limits on the current plans
+## Running on free plans
 
-- Vercel Hobby supports the blue-green switch and rollback. Canary rollouts need Vercel Pro.
-- On a private repo with GitHub Free, GitHub's "required reviewers" for deployments isn't available, so the approval step is merging the release pull request.
-- Vercel Hobby is for personal, non-commercial use. For LCX-wide use, move to Vercel Pro.
+Everything above works on free plans: GitHub Free, Vercel Hobby and Supabase Free.
+
+- **GitHub Actions minutes.** A private repo on GitHub Free gets 2,000 minutes a month. Each job is rounded up to a whole minute. A pull request uses roughly 10 minutes, and a merge to `main` plus a release roughly 25 more. That's about 50 to 60 shipped changes a month. Usage is under your GitHub Settings → Billing.
+- **Canary rollouts** need Vercel Pro, so they stay off. Blue-green and rollback work on Hobby.
+- **Approval step.** GitHub's built-in deployment approvals aren't available for private repos on Free, so merging the release pull request is the approval.
+- **Branch protection** isn't available either (see step 6).
+- **Vercel Hobby** is meant for personal, non-commercial use. It's fine for the demo. Move to Pro if LCX adopts the tool.
+- **Supabase Free** pauses a project after a week with no activity. Open the site at least once a week, or unpause it from the Supabase dashboard.
