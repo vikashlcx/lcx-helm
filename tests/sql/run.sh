@@ -4,7 +4,9 @@
 set -eo pipefail
 cd "$(dirname "$0")/../.."
 psql -v ON_ERROR_STOP=1 -q -f tests/sql/auth-stub.sql
-psql -v ON_ERROR_STOP=1 -q -f supabase/migrations/0001_init.sql
-psql -v ON_ERROR_STOP=1 -q -f supabase/migrations/0001_init.sql
+# every migration, in order, applied twice: each must be safe to re-run
+for pass in 1 2; do
+  for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
+done
 psql -v ON_ERROR_STOP=1 -q -f supabase/first-admin.sql
 psql -v ON_ERROR_STOP=1 -q -At -f tests/sql/rls.test.sql | grep -v "^$" || exit 1

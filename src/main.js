@@ -7,6 +7,7 @@ const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const GOOGLE = import.meta.env.VITE_GOOGLE_LOGIN !== 'off';
 const DOMAIN = import.meta.env.VITE_GOOGLE_DOMAIN || 'lcx.com';
 const BUILD = import.meta.env.VITE_BUILD || 'dev';
+window.LCX_VERSION = { version: import.meta.env.VITE_APP_VERSION || 'dev', commit: import.meta.env.VITE_COMMIT || 'local' };
 
 const box = document.getElementById('authBox');
 const BRAND = box.querySelector('.brand').outerHTML;

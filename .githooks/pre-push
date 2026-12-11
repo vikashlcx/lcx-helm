@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Quick check before anything leaves your computer. Skip once with: git push --no-verify
+npm run --silent check || { echo "✗ Syntax check failed, push stopped. Run: npm run check"; exit 1; }

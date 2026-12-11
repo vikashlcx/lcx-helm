@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Commit messages follow "type: what changed", so releases and the changelog can be made automatically.
+# Types: feat, fix, perf, refactor, docs, test, build, ci, chore, style, revert. Add ! for a breaking change.
+msg=$(head -n1 "$1")
+if [[ "$msg" =~ ^(Merge|Revert|fixup!|squash!) ]]; then exit 0; fi
+if ! [[ "$msg" =~ ^(feat|fix|perf|refactor|docs|test|build|ci|chore|style|revert)(\([a-z0-9._/-]+\))?!?:\ .+ ]]; then
+  echo "✗ Commit message should look like:  feat: add sprint goals   or   fix(board): drag on phones"
+  echo "  Types: feat fix perf refactor docs test build ci chore style revert"
+  echo "  Yours: $msg"
+  exit 1
+fi

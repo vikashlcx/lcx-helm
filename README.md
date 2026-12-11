@@ -100,28 +100,9 @@ Do this on the day you switch over, so nothing gets left behind.
 
 ## How changes go live (CI/CD)
 
-Every push and pull request runs the checks in `.github/workflows/ci.yml` on GitHub:
+Changes go from a branch to production in six steps: develop, commit, build, test, release, deploy. Production switches over only after the new version has passed its checks, and it rolls back by itself if the live site fails afterwards.
 
-- **Build and browser tests**: builds the site, then signs in as an admin, a member and a viewer with made-up accounts, opens every screen, creates a work item, adds a person, and checks that nothing spills off a phone screen.
-- **Database access rules**: runs the database set-up on a real Postgres twice, then checks 19 rules, such as "viewers can't write", "no data before two-factor" and "members can't delete items".
-
-If any check fails, the pull request shows a red cross and the report is attached to the run.
-
-When a change reaches `main`:
-
-- **Vercel** deploys the website by itself, and every pull request gets its own preview link.
-- **GitHub Actions** applies any change under `supabase/migrations/` to the database and redeploys the account function, but only after the checks pass. This step is off until you add the settings below.
-
-### One-time GitHub settings
-
-1. **Turn on Supabase deploys.** In the repo, go to **Settings > Secrets and variables > Actions**:
-   - Secret `SUPABASE_ACCESS_TOKEN`: create it at supabase.com/dashboard/account/tokens
-   - Secret `SUPABASE_DB_PASSWORD`: the database password you chose when you created the project
-   - Variable (on the Variables tab) `SUPABASE_PROJECT_REF`: the part before `.supabase.co` in your project URL
-2. **Protect main** so nothing broken goes live. Go to **Settings > Branches > Add branch ruleset** (or Branch protection rule) for `main`, and tick:
-   - Require a pull request before merging
-   - Require status checks to pass, and pick **Build and browser tests** and **Database access rules**
-3. **Work in branches.** Make changes on a branch and open a pull request. Check the Vercel preview link, wait for the green tick, then merge.
+The full guide, including the one-time set-up, is in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ### Running the checks on your computer
 
@@ -161,5 +142,6 @@ npm run dev                  # opens on http://localhost:5173
 - `supabase/migrations/0001_init.sql`: tables, roles and security rules
 - `supabase/functions/admin-users/`: invites and account management for admins
 - `scripts/import.mjs`: moves the export into the new database and invites the first admins
-- `.github/workflows/ci.yml`: the checks and deploys described under "How changes go live"
-- `tests/`: browser tests (`tests/e2e`) and database access-rule tests (`tests/sql`)
+- `.github/workflows/`: `ci.yml` checks every change, `release.yml` releases and deploys, `rollback.yml` and `health.yml` are run by hand (see DEPLOYMENT.md)
+- `scripts/ci/`: deploy and migration-check scripts used by the pipeline
+- `tests/`: browser tests (`tests/e2e`), database access-rule tests (`tests/sql`) and checks for a live site (`tests/smoke`)

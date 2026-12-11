@@ -1,0 +1,31 @@
+name: Health check
+
+# Checks the live site and the database without changing anything.
+# Run it from the Actions tab. To run it on its own every hour, add under "on:":
+#   schedule:
+#     - cron: "17 * * * *"
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    name: Live site health
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Smoke test production
+        env:
+          SMOKE_URL: ${{ vars.PRODUCTION_URL }}
+          SMOKE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SMOKE_SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: npm run test:smoke

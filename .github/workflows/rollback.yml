@@ -1,0 +1,55 @@
+name: Roll back production
+
+# One click in the Actions tab puts the previous version of LCX Helm back on the live domain.
+# Vercel keeps earlier deployments ready, so this takes seconds and needs no rebuild.
+# The database is not changed: migrations only add things, so the older version still works.
+on:
+  workflow_dispatch:
+    inputs:
+      deployment:
+        description: Deployment URL to go back to (leave empty for the previous version)
+        required: false
+      reason:
+        description: Why are we rolling back?
+        required: true
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    name: Roll back
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Switch the live domain back
+        env:
+          TARGET: ${{ inputs.deployment }}
+        run: |
+          if [ -n "$TARGET" ]; then npx --yes vercel@latest rollback "$TARGET" --token="$VERCEL_TOKEN"
+          else npx --yes vercel@latest rollback --token="$VERCEL_TOKEN"; fi
+          echo "### Rolled back production" >> "$GITHUB_STEP_SUMMARY"
+          echo "Reason: ${{ inputs.reason }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the live site
+        env:
+          SMOKE_URL: ${{ vars.PRODUCTION_URL }}
+          SMOKE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SMOKE_SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          npm ci && npx playwright install --with-deps chromium
+          sleep 15
+          npm run test:smoke
