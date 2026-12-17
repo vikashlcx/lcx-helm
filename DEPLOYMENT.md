@@ -86,7 +86,7 @@ Add the secrets in step 4 **before** pushing this change. Without them, producti
 
 ### 3. Preview settings in Vercel
 
-Staging builds use Vercel's **Preview** environment variables. In Vercel → Settings → Environment Variables, make sure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are ticked for **Preview** as well as Production. Otherwise staging shows "Setup needed" and the release stops there.
+The pipeline builds the site itself, and takes the Supabase address and key from the `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` repository variables (step 4). Vercel doesn't pass settings marked **Sensitive** to these builds, so the ones in Vercel aren't enough on their own. If either variable is missing, the deploy stops straight away with a message saying so.
 
 Better: create a second, free Supabase project for staging, so testing never touches real data. Set the Preview variables to that project, and add the staging settings in step 4.
 
@@ -115,8 +115,8 @@ Variables:
 |---|---|
 | `PRODUCTION_URL` | your live address, such as `https://lcx-helm.vercel.app` |
 | `SUPABASE_PROJECT_REF` | `tjqhqlugknuhoshxigpt` |
-| `SUPABASE_URL` | `https://tjqhqlugknuhoshxigpt.supabase.co` |
-| `SUPABASE_PUBLISHABLE_KEY` | the publishable key (it is public, so a variable is fine) |
+| `SUPABASE_URL` | `https://tjqhqlugknuhoshxigpt.supabase.co` (needed: builds use it) |
+| `SUPABASE_PUBLISHABLE_KEY` | the publishable key (needed: builds use it; it is public, so a variable is fine) |
 | `STAGING_SUPABASE_PROJECT_REF`, `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_PUBLISHABLE_KEY` | only with a staging project |
 | `STAGING_DOMAIN` | optional fixed staging address, such as `lcx-helm-staging.vercel.app` |
 | `CANARY_ROLLOUT` | optional, `true` on Vercel Pro |
