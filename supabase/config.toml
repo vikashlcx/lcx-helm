@@ -4,3 +4,15 @@ project_id = "lcx-helm"
 [functions.admin-users]
 # the function checks who is signed in by itself
 verify_jwt = false
+
+# Claude connector: checks each person's sign-in itself (OAuth tokens from Supabase Auth)
+[functions.helm-mcp]
+verify_jwt = false
+
+# Slack app: Slack signs its requests, the function checks the signature
+[functions.helm-slack]
+verify_jwt = false
+
+# called by the database with a shared secret
+[functions.helm-notify]
+verify_jwt = false

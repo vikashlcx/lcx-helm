@@ -64,7 +64,7 @@ jobs:
         run: |
           npx --yes supabase@latest link --project-ref "$SUPABASE_PROJECT_REF"
           npx --yes supabase@latest db push --include-all
-          npx --yes supabase@latest functions deploy admin-users --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+          npx --yes supabase@latest functions deploy --project-ref "$SUPABASE_PROJECT_REF"
       - name: Build and upload to staging
         id: deploy
         if: steps.ready.outputs.ok == 'true'
@@ -156,7 +156,7 @@ jobs:
             echo "::error::Add SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD to apply database changes."; exit 1; fi
           npx --yes supabase@latest link --project-ref "$SUPABASE_PROJECT_REF"
           npx --yes supabase@latest db push --include-all
-          npx --yes supabase@latest functions deploy admin-users --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+          npx --yes supabase@latest functions deploy --project-ref "$SUPABASE_PROJECT_REF"
 
       # 2. Green: build with the production settings and upload it next to the live version.
       - name: Build and stage the new version (no traffic yet)

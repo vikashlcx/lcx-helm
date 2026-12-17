@@ -13,6 +13,12 @@ const box = document.getElementById('authBox');
 const BRAND = box.querySelector('.brand').outerHTML;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// short item links from Slack (/i/lib-12) open the item
+const short = location.pathname.match(/^\/i\/([\w-]+)$/);
+if (short) history.replaceState(null, '', '/#i-' + short[1]);
+// Claude (or another app) asking to use LCX Helm as this person: /oauth/consent?authorization_id=...
+const consentId = location.pathname.startsWith('/oauth/consent') ? new URLSearchParams(location.search).get('authorization_id') : null;
+
 // read what kind of link brought us here before the client clears it
 const hashType = new URLSearchParams(location.hash.slice(1)).get('type');
 const flow = new URLSearchParams(location.search).get('flow');
@@ -36,7 +42,12 @@ function screen(title, body, after) {
 }
 const err = (msg) => { const e = box.querySelector('.err'); if (e) e.textContent = msg; };
 const busy = (on, label) => { const b = box.querySelector('button[type=submit]'); if (b) { b.disabled = on; if (label) b.textContent = on ? 'Please wait…' : label; } };
-const tidyUrl = () => history.replaceState(null, '', location.pathname);
+// drop sign-in tokens from the address, but keep a link to an item (#i-...)
+const tidyUrl = () => {
+  const h = location.hash;
+  const keep = h && !/access_token|refresh_token|error|type=/.test(h) ? h : '';
+  history.replaceState(null, '', (location.pathname.startsWith('/oauth/') ? '/' : location.pathname) + keep);
+};
 
 // ---------- screens ----------
 function signIn(msg = '') {
@@ -56,7 +67,7 @@ function signIn(msg = '') {
     box.querySelector('#forgot').onclick = (e) => { e.preventDefault(); forgot(); };
     const g = box.querySelector('#google');
     if (g) g.onclick = async () => {
-      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { hd: DOMAIN, prompt: 'select_account' } } });
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + location.search, queryParams: { hd: DOMAIN, prompt: 'select_account' } } });
       if (error) err(error.message);
     };
   });
@@ -151,6 +162,35 @@ function noAccess(email) {
   });
 }
 
+// "Allow Claude to use LCX Helm as you?"
+async function consent(id, me) {
+  const { data, error } = await sb.auth.oauth.getAuthorizationDetails(id);
+  if (error) { screen('Connection request expired', `<p class="err">${esc(error.message)}</p><p class="note" style="text-align:center">Go back to Claude and connect LCX Helm again.</p>`); return; }
+  if (data.redirect_url) { location.replace(data.redirect_url); return; }   // approved before
+  const app = data.client?.name || data.client?.client_name || 'An app';
+  const canEdit = me.role !== 'viewer';
+  screen(`Allow ${app} to use LCX Helm?`, `
+    <p class="note" style="text-align:center">${esc(app)} will act as <b>${esc(me.name)}</b> (${esc(me.role)}), with the same access you have.</p>
+    <ul class="consent">
+      <li>See workspaces, items, sprints, releases and the team list</li>
+      ${canEdit ? '<li>Create and update items, assign people and add comments</li>' : '<li>View only: your role can\'t change anything</li>'}
+      <li>Every change shows in the history under your name</li>
+    </ul>
+    <p class="note" style="text-align:center">Only allow this if you started it from ${esc(app)} just now.</p>
+    <button class="btn pri" id="allow" type="button">Allow</button>
+    <button class="btn" id="deny" type="button" style="margin-top:8px">Cancel</button><p class="err" role="alert"></p>`, () => {
+    const decide = async (ok) => {
+      box.querySelectorAll('button').forEach((b) => (b.disabled = true));
+      const r = ok ? await sb.auth.oauth.approveAuthorization(id, { skipBrowserRedirect: true }) : await sb.auth.oauth.denyAuthorization(id, { skipBrowserRedirect: true });
+      if (r.error) { box.querySelectorAll('button').forEach((b) => (b.disabled = false)); return err(r.error.message); }
+      screen(ok ? 'Connected' : 'Cancelled', `<p class="note" style="text-align:center">${ok ? `Taking you back to ${esc(app)}…` : 'Nothing was shared.'}</p>`);
+      if (r.data?.redirect_url) location.replace(r.data.redirect_url);
+    };
+    box.querySelector('#allow').onclick = () => decide(true);
+    box.querySelector('#deny').onclick = () => decide(false);
+  });
+}
+
 // ---------- the decision ----------
 let started = false;
 async function next() {
@@ -172,7 +212,8 @@ async function next() {
     return;
   }
 
-  // fully signed in: load the team, start the app
+  // fully signed in (with two-factor): approve a connection request, or start the app
+  if (consentId) { started = true; consent(consentId, me); return; }
   const { data: members } = await sb.from('members').select('user_id,email,name,role,active').order('name');
   started = true;
   tidyUrl();

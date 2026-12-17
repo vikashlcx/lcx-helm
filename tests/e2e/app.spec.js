@@ -180,3 +180,43 @@ test('import adds epics and links items without overwriting what is already set'
   expect(await page.evaluate(() => window.__docs.get('projects/lib').versions.map((v) => v.name))).toEqual(['R1']);
   expect(await page.evaluate(() => window.__docs.get('projects/lib').statuses.length)).toBe(5);
 });
+
+test('Claude connector: approving needs a full sign-in with two-factor, then sends you back', async ({ page }) => {
+  await page.goto('/oauth/consent?authorization_id=auth-1');
+  await page.fill('#em', 'admin@example.com');
+  await page.fill('#pw', 'admin-pass-1234');
+  await page.click('button[type=submit]');
+  await expect(page.locator('#authBox h1')).toHaveText('Enter your two-factor code');
+  await page.fill('#code', '123456');
+  await page.click('button[type=submit]');
+  await expect(page.locator('#authBox h1')).toHaveText('Allow Claude to use LCX Helm?');
+  await expect(page.locator('.consent')).toContainText('Create and update items');
+  await expect(page.locator('#authBox')).toContainText('Asha Admin');
+  await page.click('#allow');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('mock.consent') || '{}').ok)).toBe(true);
+  await expect(page).toHaveURL(/\/#approved$/);
+});
+
+test('Claude connector: viewers see it is view only, and can cancel', async ({ page }) => {
+  await page.goto('/oauth/consent?authorization_id=auth-2');
+  await page.fill('#em', 'viewer@example.com');
+  await page.fill('#pw', 'viewer-pass-1234');
+  await page.click('button[type=submit]');
+  await page.fill('#code', '123456');
+  await page.click('button[type=submit]');
+  await expect(page.locator('.consent')).toContainText('View only');
+  await page.click('#deny');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('mock.consent') || '{}').ok)).toBe(false);
+});
+
+test('a short item link from Slack opens the item after sign-in', async ({ page }) => {
+  await page.goto('/i/t-1');
+  await page.fill('#em', 'admin@example.com');
+  await page.fill('#pw', 'admin-pass-1234');
+  await page.click('button[type=submit]');
+  await page.fill('#code', '123456');
+  await page.click('button[type=submit]');
+  await expect(page).toHaveURL(/#i-t-1$/);
+  await expect(page.locator('#scrim')).toHaveClass(/on/);
+  await expect(page.locator('#scrim')).toContainText('Write release notes');
+});

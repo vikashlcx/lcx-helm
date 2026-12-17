@@ -39,5 +39,15 @@
     "deploymentEnabled": {
       "main": false
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/oauth/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/i/:id",
+      "destination": "/index.html"
+    }
+  ]
 }

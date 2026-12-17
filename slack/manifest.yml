@@ -1,0 +1,46 @@
+# Slack app for LCX Helm. In Slack: api.slack.com/apps → Create New App → From a manifest → paste this.
+# Before pasting, replace YOUR-HELM-SITE.vercel.app with your LCX Helm address (the one people open).
+display_information:
+  name: LCX Helm
+  description: Create, assign and track LCX Helm work from Slack
+  background_color: "#0D1230"
+  long_description: "Use /helm to create items, assign people, move work along and find what's on your plate. Ask @LCX Helm questions in plain words. Get a DM when you're assigned or mentioned, and post a workspace's updates to its channel. Everything runs as your own LCX Helm account, matched by your work email, with your role's limits."
+features:
+  app_home:
+    home_tab_enabled: false
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: LCX Helm
+    always_online: true
+  slash_commands:
+    - command: /helm
+      url: https://tjqhqlugknuhoshxigpt.supabase.co/functions/v1/helm-slack
+      description: Create, assign and find LCX Helm items
+      usage_hint: "bug Login fails @rahul #LIB !high · assign LIB-12 @rahul · move LIB-12 Done · mine · help"
+      should_escape: true
+  unfurl_domains:
+    - YOUR-HELM-SITE.vercel.app
+oauth_config:
+  scopes:
+    bot:
+      - app_mentions:read
+      - chat:write
+      - chat:write.public
+      - commands
+      - im:history
+      - im:write
+      - links:read
+      - links:write
+      - users:read
+      - users:read.email
+settings:
+  event_subscriptions:
+    request_url: https://tjqhqlugknuhoshxigpt.supabase.co/functions/v1/helm-slack
+    bot_events:
+      - app_mention
+      - link_shared
+      - message.im
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

@@ -10,3 +10,4 @@ for pass in 1 2; do
 done
 psql -v ON_ERROR_STOP=1 -q -f supabase/first-admin.sql
 psql -v ON_ERROR_STOP=1 -q -At -f tests/sql/rls.test.sql | grep -v "^$" || exit 1
+psql -v ON_ERROR_STOP=1 -q -At -f tests/sql/connectors.test.sql | grep -v "^$" || exit 1

@@ -8,13 +8,14 @@
     "build": "vite build",
     "preview": "vite preview",
     "import-data": "node scripts/import.mjs",
-    "check": "node --check public/app/core.js && node --check public/app/views.js && node --check public/app/ui.js && node --check public/app/stack.js && node --check src/main.js && node --check src/platform.js && node --check scripts/import.mjs",
+    "check": "node --check public/app/core.js && node --check public/app/views.js && node --check public/app/ui.js && node --check public/app/stack.js && node --check src/main.js && node --check src/platform.js && node --check scripts/import.mjs && for f in supabase/functions/_shared/*.js; do node --check \"$f\" || exit 1; done",
     "test:e2e": "playwright test",
     "test:sql": "bash tests/sql/run.sh",
     "test": "npm run check && npm run build && npm run test:e2e",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "test:smoke": "playwright test --config playwright.smoke.config.js",
-    "check:migrations": "bash scripts/ci/check-migrations.sh"
+    "check:migrations": "bash scripts/ci/check-migrations.sh",
+    "test:connectors": "node --test tests/connectors/*.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0"

@@ -94,6 +94,11 @@
       async resetPasswordForEmail(e, o) { window.__reset = { e, o }; return { error: null }; },
       async updateUser(b) { window.__pwSet = b.password; return { error: null }; },
       async signOut() { session = null; save(); listeners.forEach((l) => l('SIGNED_OUT')); return {}; },
+      oauth: {
+        async getAuthorizationDetails(id) { if (id === 'gone') return { error: { message: 'Authorization not found' } }; return { data: { authorization_id: id, client: { name: 'Claude' }, scope: 'openid email', redirect_uri: 'https://claude.ai/api/mcp/auth_callback', user: { id: me().id, email: session.email } }, error: null }; },
+        async approveAuthorization(id, o) { localStorage.setItem('mock.consent', JSON.stringify({ id, ok: true, o })); return { data: { redirect_url: '/#approved' }, error: null }; },
+        async denyAuthorization(id, o) { localStorage.setItem('mock.consent', JSON.stringify({ id, ok: false, o })); return { data: { redirect_url: '/#denied' }, error: null }; },
+      },
       mfa: {
         async listFactors() { const f = factors[me().id] || []; return { data: { all: f, totp: f } }; },
         async unenroll({ factorId }) { factors[me().id] = (factors[me().id] || []).filter((f) => f.id !== factorId); save(); return {}; },

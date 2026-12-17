@@ -112,6 +112,10 @@ npx playwright install chromium
 VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_ANON_KEY=x npm test
 ```
 
+## Claude and Slack
+
+LCX Helm works from Claude (as a connector) and from Slack (`/helm`, `@LCX Helm`, DMs and link previews), always acting as the person using it. Set-up and details: [CONNECTORS.md](CONNECTORS.md).
+
 ## Running it on your own computer
 
 ```
@@ -131,7 +135,6 @@ npm run dev                  # opens on http://localhost:5173
 ## Not switched on yet
 
 - Daily email reminders at 10 AM IST, and creating items by email. Both are designed but not running. When you're ready, they can run as Supabase scheduled functions.
-- Slack.
 
 ## Files
 
@@ -144,4 +147,6 @@ npm run dev                  # opens on http://localhost:5173
 - `scripts/import.mjs`: moves the export into the new database and invites the first admins
 - `.github/workflows/`: `ci.yml` checks every change, `release.yml` releases and deploys, `rollback.yml` and `health.yml` are run by hand (see DEPLOYMENT.md)
 - `scripts/ci/`: deploy and migration-check scripts used by the pipeline
+- `supabase/functions/helm-mcp`, `helm-slack`, `helm-notify`: the Claude connector and Slack app (see CONNECTORS.md)
+- `slack/manifest.yml`: the Slack app definition
 - `tests/`: browser tests (`tests/e2e`), database access-rule tests (`tests/sql`) and checks for a live site (`tests/smoke`)
