@@ -529,6 +529,27 @@ body.authing .auth{display:grid}
 .mename{color:#fff;font-weight:600;font-size:13px;margin-left:10px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
 #meAv{display:inline-flex;align-items:center}
 body.collapsed .mename{display:none}
+/* kanban */
+.kflow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kflow>div{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:10px 14px}
+.kflow b{display:block;font-size:22px;line-height:28px;font-weight:600;color:var(--head);letter-spacing:-.02em}
+.kflow span{font-size:12px;color:var(--mute)}.kflow .bad b{color:var(--red)}.kflow .warn b{color:var(--amber)}
+.qf{border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.qf:hover{border-color:var(--blue);color:var(--blue)}.qf.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.kboard{grid-auto-flow:row;grid-auto-columns:unset}
+.kcol{min-width:0}.kcol.collapsed{padding:0}
+.kcolh{writing-mode:vertical-rl;display:flex;align-items:center;gap:10px;width:46px;min-height:180px;padding:14px 0;border:0;border-radius:var(--r);background:var(--sunken);color:var(--head);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.kcolh b{writing-mode:horizontal-tb;font-size:12px;color:var(--mute)}.kcol.wipx .kcolh{background:light-dark(#FDE8ED,#3F1724)}
+.kfold{border:0;background:none;color:var(--mute);cursor:pointer;padding:0 2px;font-size:16px;line-height:1}.kfold:hover{color:var(--blue)}
+.kcount{color:var(--mute);font-weight:600;font-size:12px}
+.kcol.wipx>.colh span:nth-child(2){color:var(--red)}
+.kmeta{margin-left:auto;display:inline-flex;align-items:center;gap:8px}.card .row .kmeta .av{margin:0}
+.age{font-size:11px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}.age.old{color:var(--amber)}
+.card.stale{box-shadow:inset 3px 0 0 var(--amber),var(--shadow)}
+.kqa{margin-bottom:10px}.kqa input{width:100%;border:1px dashed var(--line2);background:transparent;border-radius:12px;padding:10px 12px;font:inherit;font-size:13.5px;color:var(--ink)}
+.kqa input:focus{border-style:solid;border-color:var(--blue);background:var(--card);outline:0;box-shadow:0 0 0 3px var(--blueBg)}
+.klane-x>.laneh{color:var(--crimson)}.kold{text-align:center;margin:6px 0}
+@media (max-width:700px){.kflow{display:flex;overflow-x:auto;gap:8px;margin:0 -16px 12px;padding:2px 16px 6px;scrollbar-width:none}.kflow>div{flex:0 0 136px;padding:8px 12px}.kflow b{font-size:18px;line-height:22px}.kflow span{font-size:11px}}
 </style>
 <script type="module" src="/src/main.js"></script>
 </body>

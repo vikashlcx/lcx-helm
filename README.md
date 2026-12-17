@@ -2,7 +2,7 @@
 
 **Just want to try it or show it to management?** Follow DEMO.md. It runs on your own Supabase and Vercel accounts in about 30 minutes, all in the browser.
 
-LCX's own work tracker: spaces, backlog, sprints, boards, calendar, timeline, reports, releases, filters with JQL, dashboards, launch gates and weekly KPIs. This is the version that runs on an LCX web address (for example `https://helm.lcx.com`) with its own sign-in.
+LCX's own work tracker: spaces, backlog, sprints, sprint and kanban boards, calendar, timeline, reports, releases, filters with JQL, dashboards, launch gates and weekly KPIs. This is the version that runs on an LCX web address (for example `https://helm.lcx.com`) with its own sign-in.
 
 ## How it fits together
 

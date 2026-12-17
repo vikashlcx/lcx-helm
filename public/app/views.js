@@ -1,7 +1,7 @@
 /* ===== views ===== */
 const V={};
 const GLOBAL=['foryou','starred','spaces','filters','dashboards','people'];
-const TABS=()=>{const p=P();return [['home','Overview'],['timeline','Timeline'],['backlog','Backlog'],['board','Board'],['calendar','Calendar'],['list','List'],['reports','Reports'],['releases','Releases'],...(p.launches?[['golive','Go / No-Go'],['weekly','Weekly KPIs']]:[]),['workload','Workload'],['decisions','Decisions'],['pages','Pages']]};
+const TABS=()=>{const p=P();return [['home','Overview'],['timeline','Timeline'],['backlog','Backlog'],['board','Board'],['kanban','Kanban'],['calendar','Calendar'],['list','List'],['reports','Reports'],['releases','Releases'],...(p.launches?[['golive','Go / No-Go'],['weekly','Weekly KPIs']]:[]),['workload','Workload'],['decisions','Decisions'],['pages','Pages']]};
 const gHead=(title,right='')=>`<div class="content"><div class="head"><h1>${title}</h1><div style="display:flex;gap:8px;flex-wrap:wrap">${right}</div></div>`;
 const tHead=(right='',left='')=>`<div class="head" style="${left||right?'':'display:none'}"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${left}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${right}</div></div>`;
 
@@ -204,6 +204,58 @@ function bulkBar(){const sps=sprintsOf(curProj).filter(s=>s.state!=='closed');re
   <select data-bulk="priority" aria-label="Priority"><option value="">Priority…</option>${PRI.map(x=>`<option>${x}</option>`).join('')}</select>
   <select data-bulk="parent" aria-label="Epic"><option value="">Epic…</option><option value="__none">No epic</option>${epicsOf(curProj).map(e=>`<option value="${esc(e.id)}">${esc(e.title)}</option>`).join('')}</select>
   <button data-bulk="flag">Flag</button>${isAdmin()?'<button data-bulk="delete">Delete</button>':''}<button data-bulk="clear">Clear</button></div>`}
+
+/* ---------- kanban: continuous flow, no sprints ---------- */
+let kswim=ls.get('kswim','class'),kq=ls.get('kq',{blocked:false,aging:false});
+const kset=()=>({doneDays:14,staleDays:5,strictWip:false,expedite:true,...(P().kanban||{})});
+const statusSince=it=>{const h=[...(it.history||[])].reverse().find(x=>x.f==='status');return dayOf(h?h.t:(it.created||nowISO()))};
+const ageOf=it=>Math.max(0,diff(TODAY,statusSince(it)));
+const kStarted=it=>{const h=(it.history||[]).find(x=>x.f==='status'&&statusesOf(projOf(it)).find(s=>s.name===x.to)?.cat==='doing');return h?dayOf(h.t):null};
+const kBlocked=it=>!!it.flagged||/block/i.test(it.status||'');
+const kStale=it=>catOf(it)==='doing'&&ageOf(it)>=kset().staleDays;
+const kLanes=()=>kswim==='class'&&!kset().expedite?'':kswim;
+function kLaneOf(it){const w=kLanes();return w==='class'?(it.priority==='Critical'?'Expedite':'Standard'):w==='assignee'?fullName(it.owners?.[0]||'Unassigned'):w==='epic'?(S.issues.get(it.parent)?.kind==='epic'?S.issues.get(it.parent).title:'No epic'):w==='priority'?(it.priority||'Normal'):''}
+V.kanban=()=>{
+  const p=P(),sts=statusesOf(p._id),K=kset(),me=meName(),lanes=kLanes();
+  const cutoff=addDays(TODAY,-K.doneDays);
+  const work=projItems().filter(i=>i.kind!=='epic');
+  const recent=it=>!isDone(it)||(it.completedOn||dayOf(it.updated||it.created||nowISO()))>=cutoff;
+  const items=work.filter(i=>pass(i)&&recent(i)&&(!kq.blocked||kBlocked(i))&&(!kq.aging||kStale(i)));
+  const hiddenDone=work.filter(i=>isDone(i)&&!recent(i)&&pass(i)).length;
+  // flow numbers for the whole workspace, not just what the quick filters show
+  const wip=work.filter(i=>catOf(i)==='doing').length;
+  const done7=work.filter(i=>i.completedOn&&i.completedOn>=addDays(TODAY,-7)).length;
+  const cyc=work.filter(i=>i.completedOn&&i.completedOn>=addDays(TODAY,-30)).map(i=>{const s=kStarted(i);return s?Math.max(0,diff(i.completedOn,s)):null}).filter(x=>x!=null);
+  const avgC=cyc.length?(cyc.reduce((a,b)=>a+b,0)/cyc.length).toFixed(1):'—';
+  const agingN=work.filter(kStale).length,blockedN=work.filter(i=>!isDone(i)&&kBlocked(i)).length;
+  const overCols=sts.filter(st=>st.wip&&st.cat!=='done'&&work.filter(i=>i.status===st.name).length>st.wip);
+  const collapsed=ls.get('kcol.'+p._id,[]);
+  const card=it=>{const n=ageOf(it),old=kStale(it);return `<div class="card kcard ${it.flagged?'flagged':''} ${old?'stale':''}" draggable="${canWrite()}" tabindex="0" data-open="${esc(it.id)}" data-id="${esc(it.id)}">
+    <div class="t">${esc(it.title)}</div>${/block/i.test(it.status)&&it.blockedReason?`<div class="blk">Blocked: ${esc(it.blockedReason)}</div>`:''}
+    <div class="row" style="margin-bottom:8px">${epicChip(it)}${(it.labels||[]).slice(0,2).map(l=>`<span class="chip lbl">${esc(l)}</span>`).join('')}${dueChip(it)}${subCount(it)}</div>
+    <div class="row">${IC[it.kind]||IC.task}<span class="key" style="${isDone(it)?'text-decoration:line-through':''}">${esc(it.key)}</span>${it.flagged?IC.flag:''}${IC[it.priority]||''}${it.points!=null&&it.points!==''?`<span class="pts">${esc(it.points)}</span>`:''}<span class="kmeta">${isDone(it)||!n?'':`<span class="age ${old?'old':''}" title="${plural(n,'day')} in ${esc(it.status)}">${n}d</span>`}${av(it.owners?.[0]||'',24)}</span></div></div>`};
+  const cols=(list,laneKey,isFirstLane)=>`<div class="board kboard" style="grid-template-columns:${sts.map(st=>collapsed.includes(st.name)?'46px':'minmax(210px,1fr)').join(' ')}">${sts.map((st,ci)=>{
+     const here=list.filter(i=>i.status===st.name).sort(blSort),n=work.filter(i=>i.status===st.name).length;
+     const over=st.wip&&st.cat!=='done'&&n>st.wip,at=st.wip&&st.cat!=='done'&&n===st.wip,lane=laneKey!=null?`data-lane="${esc(laneKey)}"`:'';
+     if(collapsed.includes(st.name))return `<div class="col kcol collapsed ${over?'wipx':''}" data-col="${esc(st.name)}" ${lane}><button class="kcolh" data-kcollapse="${esc(st.name)}" aria-label="Show ${esc(st.name)}"><b>${here.length}</b><span>${esc(st.name)}</span></button></div>`;
+     const add=ci===0&&canWrite()?`<div class="kqa" data-kqa="${esc(laneKey??'')}"><input placeholder="+ Add an item" aria-label="Add an item to ${esc(st.name)}" maxlength="300"></div>`:'';
+     return `<div class="col kcol ${over?'wipx':''}" data-col="${esc(st.name)}" ${lane}><div class="colh"><button class="kfold" data-kcollapse="${esc(st.name)}" aria-label="Hide ${esc(st.name)}" title="Hide column">‹</button><span>${esc(st.name)}</span><span class="kcount">${here.length}${st.wip&&st.cat!=='done'?` · max ${st.wip}`:''}</span>${over?'<span class="lz lz-red">Over limit</span>':at?'<span class="lz lz-todo">Full</span>':''}${st.cat==='done'?' ✓':''}</div>${add}${here.map(card).join('')}${st.cat==='done'&&hiddenDone&&(laneKey==null||isFirstLane)?`<p class="note kold">${plural(hiddenDone,'item')} done more than ${K.doneDays} days ago ${hiddenDone===1?'is':'are'} hidden.</p>`:''}</div>`}).join('')}</div>`;
+  let body;
+  if(lanes){const groups=new Map(lanes==='class'?[['Expedite',[]],['Standard',[]]]:[]);for(const it of items){const k=kLaneOf(it);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(it)}
+    const order=[...groups.keys()].sort((a,b)=>lanes==='class'?(a==='Expedite'?-1:1):lanes==='priority'?PRI.indexOf(a)-PRI.indexOf(b):(a==='Unassigned'||a==='No epic')-(b==='Unassigned'||b==='No epic')||a.localeCompare(b));
+    body=order.map((k,li)=>{const g=groups.get(k),cl=ls.get('klane.'+k,false);return `<div class="lane ${k==='Expedite'?'klane-x':''}"><div class="laneh" data-klanecol="${esc(k)}">${cl?'▸':'▾'} ${lanes==='assignee'?av(k==='Unassigned'?'':k,24):lanes==='epic'?IC.epic:lanes==='class'?(k==='Expedite'?IC.Critical||'':''):IC[k]||''} ${esc(k)} <span class="note">${plural(g.length,'item')}${k==='Expedite'?' · Critical items go first':''}</span></div>${cl?'':cols(g,k,li===0)}</div>`}).join('')}
+  else body=cols(items,null,true);
+  const flow=`<div class="kflow">
+    <div class="${overCols.length?'bad':''}"><b>${wip}</b><span>in progress${overCols.length?` · ${overCols.map(s=>esc(s.name)).join(', ')} over limit`:''}</span></div>
+    <div><b>${done7}</b><span>done in the last 7 days</span></div>
+    <div><b>${avgC}${cyc.length?' days':''}</b><span>average cycle time (30 days)</span></div>
+    <div class="${agingN?'warn':''}"><b>${agingN}</b><span>aging (${K.staleDays}+ days in one status)</span></div>
+    <div class="${blockedN?'bad':''}"><b>${blockedN}</b><span>blocked or flagged</span></div></div>`;
+  const qf=(k,l)=>`<button class="qf ${kq[k]?'on':''}" data-kq="${k}" aria-pressed="${!!kq[k]}">${l}</button>`;
+  return tHead(`<select class="sel" id="kswimSel" aria-label="Lanes">${opts([['','Lanes: None'],...(K.expedite?[['class','Lanes: Expedite']]:[]),['assignee','Lanes: Assignee'],['epic','Lanes: Epic'],['priority','Lanes: Priority']],lanes)}</select><a class="btn" href="#reports" data-rtablink="cfd">Flow report</a>${isAdmin()?'<button class="btn" id="kset">Board settings</button>':''}`,
+    `${qf('blocked','Blocked or flagged')}${qf('aging','Aging')}${collapsed.length?`<button class="qf" data-kshowall="1">Show ${plural(collapsed.length,'hidden column')}</button>`:''}`)
+    +roBanner()+flow+filtersHtml({sprint:true,where:'kanban'})+(items.length||lanes?body:`<div class="empty">No items match. ${kq.blocked||kq.aging?'Turn off a quick filter to see more.':''}</div>`+body);
+};
 
 /* ---------- board ---------- */
 V.board=()=>{

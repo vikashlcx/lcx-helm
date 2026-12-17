@@ -220,3 +220,86 @@ test('a short item link from Slack opens the item after sign-in', async ({ page 
   await expect(page.locator('#scrim')).toHaveClass(/on/);
   await expect(page.locator('#scrim')).toContainText('Write release notes');
 });
+
+test('kanban: flow numbers, expedite lane for Critical work, aging and quick add', async ({ page }) => {
+  await signIn(page, 'admin@example.com', 'admin-pass-1234');
+  await page.goto('/#kanban');
+  await expect(page.locator('.kflow')).toContainText('in progress');
+  await expect(page.locator('.kflow')).toContainText('average cycle time');
+  // Critical item sits in the Expedite lane
+  const expedite = page.locator('.lane.klane-x');
+  await expect(expedite).toContainText('Security review done');
+  await expect(expedite).not.toContainText('Balance shows twice');
+  // add straight into the first column of the Standard lane
+  const add = page.locator('.lane:not(.klane-x) .kqa input');
+  await add.fill('Write the kanban guide');
+  await add.press('Enter');
+  await expect(page.locator('#toast')).toContainText('Added');
+  await expect(page.locator('.lane:not(.klane-x) .col[data-col="Not started"]')).toContainText('Write the kanban guide');
+  // adding in the Expedite lane makes it Critical
+  const addX = page.locator('.lane.klane-x .kqa input');
+  await addX.fill('Hotfix the bridge');
+  await addX.press('Enter');
+  await expect(expedite).toContainText('Hotfix the bridge');
+  const pri = await page.evaluate(() => [...window.__docs.entries()].find(([, d]) => d.title === 'Hotfix the bridge')?.[1].priority);
+  expect(pri).toBe('Critical');
+});
+
+test('kanban: drag a card to another column changes its status', async ({ page }) => {
+  await signIn(page, 'admin@example.com', 'admin-pass-1234');
+  await page.goto('/#kanban');
+  await page.selectOption('#kswimSel', '');
+  await page.dragAndDrop('.card[data-id="t-1"]', '.kboard .col[data-col="In review"]');
+  await expect(page.locator('.kboard .col[data-col="In review"]')).toContainText('Write release notes');
+  expect(await page.evaluate(() => window.__docs.get('issues/t-1').status)).toBe('In review');
+});
+
+test('kanban: a full column stops new work when the admin turns on the hard limit', async ({ page }) => {
+  await signIn(page, 'admin@example.com', 'admin-pass-1234');
+  await page.goto('/#kanban');
+  await page.selectOption('#kswimSel', '');
+  await page.click('#kset');
+  const ip = await page.evaluate(() => JSON.parse(JSON.stringify(window.__docs.get('projects/lib').statuses || [])).find((s) => s.name === 'In progress')?.id);
+  await page.fill(`#mform input[name="wip_${ip || 's2'}"]`, '2');
+  await page.check('#mform input[name="strictWip"]');
+  await page.click('#mform button.pri');
+  await expect(page.locator('.kboard .col[data-col="In progress"] .colh')).toContainText('max 2');
+  await expect(page.locator('.kboard .col[data-col="In progress"] .colh')).toContainText('Full');
+  await page.dragAndDrop('.card[data-id="t-1"]', '.kboard .col[data-col="In progress"]');
+  await expect(page.locator('#toast')).toContainText('is full');
+  expect(await page.evaluate(() => window.__docs.get('issues/t-1').status)).toBe('Not started');
+});
+
+test('kanban: columns fold away and come back; quick filters narrow the board', async ({ page }) => {
+  await signIn(page, 'member@example.com', 'member-pass-1234');
+  await page.goto('/#kanban');
+  await expect(page.locator('#kset')).toHaveCount(0);   // only admins change board settings
+  await page.selectOption('#kswimSel', '');
+  await page.click('.kboard .col[data-col="Done"] .kfold');
+  await expect(page.locator('.kboard .col[data-col="Done"].collapsed')).toBeVisible();
+  await page.click('[data-kshowall]');
+  await expect(page.locator('.kboard .col[data-col="Done"].collapsed')).toHaveCount(0);
+  await page.click('label:has(#fmine)');
+  await expect(page.locator('.kboard')).toContainText('Write release notes');     // Mona's
+  await expect(page.locator('.kboard')).not.toContainText('Security review done'); // Asha's
+  await page.click('label:has(#fmine)');
+  await page.click('[data-kq="blocked"]');
+  await expect(page.locator('.kboard')).not.toContainText('Write release notes');
+});
+
+test('kanban: work stuck in one status shows its age and counts as aging', async ({ page }) => {
+  await signIn(page, 'admin@example.com', 'admin-pass-1234');
+  await page.goto('/#kanban');
+  await page.evaluate(() => {
+    const d = { ...window.__docs.get('issues/t-2') };
+    const t = new Date(Date.now() - 8 * 864e5).toISOString();
+    d.history = [...(d.history || []), { t, by: 'u-member', f: 'status', from: 'Not started', to: 'In progress' }];
+    window.__emitDoc('issues/t-2', d);
+  });
+  const card = page.locator('.card[data-id="t-2"]');
+  await expect(card).toHaveClass(/stale/);
+  await expect(card.locator('.age')).toHaveText('8d');
+  await expect(page.locator('.kflow')).toContainText('1aging');
+  await page.click('[data-kq="aging"]');
+  await expect(page.locator('.kboard .card')).toHaveCount(1);
+});

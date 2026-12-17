@@ -75,7 +75,7 @@ $('#helpBtn').onclick=e=>{e.stopPropagation();showShortcuts()};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if($('#modal').classList.contains('on'))$('#modal').classList.remove('on');else if(openId)closeIssue();return}
   if(e.target.matches('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
-  if(gPrefix&&Date.now()-gPrefix<1200){const m={h:'foryou',s:'home',l:'backlog',b:'board',i:'list',c:'calendar',t:'timeline',r:'reports',f:'filters',d:'dashboards'}[e.key];gPrefix=0;if(m){e.preventDefault();location.hash=m}return}
+  if(gPrefix&&Date.now()-gPrefix<1200){const m={h:'foryou',s:'home',l:'backlog',b:'board',k:'kanban',i:'list',c:'calendar',t:'timeline',r:'reports',f:'filters',d:'dashboards'}[e.key];gPrefix=0;if(m){e.preventDefault();location.hash=m}return}
   if(e.key==='g'){gPrefix=Date.now();return}
   if(openId)return;
   if(e.key==='c'){e.preventDefault();createDialog()}else if(e.key==='/'){e.preventDefault();$('#gsearch').focus()}else if(e.key==='?'){showShortcuts()}else if(e.key==='['){toggleSide()}
@@ -302,6 +302,12 @@ main.addEventListener('click',e=>{
   if(t.dataset.gp){gateProduct=t.dataset.gp;ls.set('gateProduct',gateProduct)}
   if(t.dataset.preset==='overdue'){F={...F0,overdue:true};ls.set('filters',F)}
   if(t.dataset.bmode){boardMode=t.dataset.bmode;ls.set('boardMode',boardMode);render();return}
+  if(t.dataset.kq){kq={...kq,[t.dataset.kq]:!kq[t.dataset.kq]};ls.set('kq',kq);render();return}
+  const kc=c('[data-kcollapse]');if(kc){const k='kcol.'+curProj,n=kc.dataset.kcollapse,cur=ls.get(k,[]);ls.set(k,cur.includes(n)?cur.filter(x=>x!==n):[...cur,n]);render();return}
+  if(t.dataset.kshowall){ls.set('kcol.'+curProj,[]);render();return}
+  const kl=c('[data-klanecol]');if(kl){const k='klane.'+kl.dataset.klanecol;ls.set(k,!ls.get(k,false));render();return}
+  if(t.dataset.rtablink){repTab=t.dataset.rtablink;ls.set('repTab',repTab)}
+  if(t.id==='kset'){kanbanSettings();return}
   if(t.dataset.rtab){repTab=t.dataset.rtab;ls.set('repTab',repTab);render();return}
   if(t.dataset.fy){fyTab=t.dataset.fy;ls.set('fyTab',fyTab);render();return}
   if(t.dataset.settab){setTab=t.dataset.settab;render();return}
@@ -392,6 +398,7 @@ main.addEventListener('change',e=>{const t=e.target;
   if(t.id==='spIconFile'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>2*1024*1024){toast('Use an image under 2 MB');return}toast('Uploading…');assets.upload(f).then(r=>{saveProject({icon:'blob:'+r.id});toast('Workspace icon updated')},e=>toast('Upload failed: '+(e.message||e)));return}
   if(t.id==='groupSel'){groupBy=t.value;ls.set('group',groupBy);render();return}
   if(t.id==='swimSel'){swim=t.value;ls.set('swim',swim);render();return}
+  if(t.id==='kswimSel'){kswim=t.value;ls.set('kswim',kswim);render();return}
   if(t.id==='repSprint'){repSprint=t.value;render();return}
   if(t.id==='dashSel'){curDash=t.value;render();return}
   if(t.dataset.colpick){listCols=t.checked?[...new Set([...listCols,t.dataset.colpick])].sort((a,b)=>Object.keys(LCOLS).indexOf(a)-Object.keys(LCOLS).indexOf(b)):listCols.filter(x=>x!==t.dataset.colpick);ls.set('cols',listCols);render();return}
@@ -415,6 +422,7 @@ main.addEventListener('dragover',e=>{const row=e.target.closest('.brow'),c=e.tar
   document.querySelectorAll('.over,.dropb').forEach(x=>{if(x!==c&&x!==row)x.classList.remove('over','dropb')});if(row&&row.dataset.id!==dragId)row.classList.add('dropb');else if(c)c.classList.add('over')});
 main.addEventListener('drop',e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain')||dragId,it=S.issues.get(id);document.querySelectorAll('.over,.dropb').forEach(x=>x.classList.remove('over','dropb'));if(!it)return;
   const day=e.target.closest('.cal .d');if(day){if(it.due!==day.dataset.day)patchIssue(id,{due:day.dataset.day});return}
+  const kcol=e.target.closest('.kboard .col');if(kcol){kanbanDrop(e,kcol,it);return}
   const col=e.target.closest('.col');if(col){const ch={};if(it.status!==col.dataset.col)ch.status=col.dataset.col;const lane=col.dataset.lane;
     if(lane!=null&&swim){if(swim==='assignee'){const cur=fullName(it.owners?.[0]||'Unassigned');if(cur!==lane){const m=member(lane);ch.owner=lane==='Unassigned'?'':((m?.aliases||[])[0]||lane)}}
       if(swim==='priority'&&it.priority!==lane)ch.priority=lane;if(swim==='epic'){const ep=epicsOf(curProj).find(x=>x.title===lane);const pid=ep?ep.id:'';if((it.parent||'')!==pid&&!(lane==='No epic'&&S.issues.get(it.parent)?.kind!=='epic'))ch.parent=pid}}
@@ -422,6 +430,38 @@ main.addEventListener('drop',e=>{e.preventDefault();const id=e.dataTransfer.getD
   const sec=e.target.closest('.sprint');if(!sec)return;const to=sec.dataset.drop||'',row=e.target.closest('.brow');
   const secItems=projItems().filter(i=>i.kind!=='epic'&&i.kind!=='subtask'&&(to?i.sprint===to:!i.sprint&&!isDone(i)));
   const ch={};if((it.sprint||'')!==to)ch.sprint=to;ch.rank=row&&row.dataset.id!==id?rankBefore(id,row.dataset.id,secItems):rankBefore(id,null,secItems);patchIssue(id,ch)});
+
+/* kanban: moving, adding and settings */
+function kanbanDrop(e,col,it){
+  if(!canWrite())return toast('You have view-only access');
+  const K=kset(),to=col.dataset.col,st=statusesOf(curProj).find(x=>x.name===to),ch={},lane=col.dataset.lane;
+  if(it.status!==to){
+    if(st?.wip&&st.cat!=='done'){const n=projItems().filter(i=>i.kind!=='epic'&&i.status===to).length;
+      if(n>=st.wip){if(K.strictWip)return toast(`${to} is full (limit ${st.wip}). Finish something there first.`);toast(`${to} is now over its limit of ${st.wip}`)}}
+    ch.status=to}
+  if(lane!=null){const w=kLanes();
+    if(w==='class'){if(lane==='Expedite'&&it.priority!=='Critical'){ch.priority='Critical';toast(`${it.key} is now Critical`)}if(lane==='Standard'&&it.priority==='Critical'){ch.priority='High';toast(`${it.key} is now High priority`)}}
+    if(w==='assignee'&&fullName(it.owners?.[0]||'Unassigned')!==lane){const m=member(lane);ch.owner=lane==='Unassigned'?'':((m?.aliases||[])[0]||lane)}
+    if(w==='priority'&&it.priority!==lane)ch.priority=lane;
+    if(w==='epic'){const ep=epicsOf(curProj).find(x=>x.title===lane);const pid=ep?ep.id:'';if((it.parent||'')!==pid&&!(lane==='No epic'&&S.issues.get(it.parent)?.kind!=='epic'))ch.parent=pid}}
+  // order inside the column: drop on a card to go above it, on empty space to go last
+  const target=e.target.closest('.card');
+  if(!target||target.dataset.id!==it.id){const peers=projItems().filter(i=>i.kind!=='epic'&&i.status===to&&(lane==null||kLaneOf(i)===lane));ch.rank=rankBefore(it.id,target?target.dataset.id:null,peers)}
+  if(Object.keys(ch).length)patchIssue(it.id,ch)}
+main.addEventListener('keydown',e=>{const t=e.target;if(!t.matches('.kqa input'))return;
+  if(e.key==='Escape'){t.value='';t.blur();return}
+  if(e.key!=='Enter')return;e.preventDefault();const title=t.value.trim();if(!title)return;
+  const lane=t.closest('.kqa').dataset.kqa,w=kLanes(),f={title,project:curProj,status:statusesOf(curProj)[0].name};
+  if(lane){if(w==='class'&&lane==='Expedite')f.priority='Critical';if(w==='assignee'&&lane!=='Unassigned')f.owner=lane;if(w==='priority')f.priority=lane;if(w==='epic'){const ep=epicsOf(curProj).find(x=>x.title===lane);if(ep)f.parent=ep.id}}
+  const it=createIssue(f);if(!it)return;t.value='';t.blur();render();toast(`Added ${it.key}`);
+  setTimeout(()=>{const again=[...document.querySelectorAll('.kqa')].find(x=>x.dataset.kqa===lane)?.querySelector('input');again?.focus()},0)});
+function kanbanSettings(){const K=kset(),sts=statusesOf(curProj);
+  const f=[['doneDays','Keep done items on the board for (days)','number'],['staleDays','Mark items as aging after this many days in one status','number'],
+    ...sts.filter(x=>x.cat!=='done').map((x,i)=>['wip_'+x.id,`Limit for "${x.name}" (blank for none)`,'number']),
+    ['strictWip','Stop moves into a column that is full','check','w'],['expedite','Expedite lane for Critical items','check','w']];
+  const v={doneDays:K.doneDays,staleDays:K.staleDays,strictWip:K.strictWip,expedite:K.expedite};for(const x of sts)v['wip_'+x.id]=x.wip||'';
+  form('Kanban board settings',f,v,o=>{const dd=Math.max(1,Math.min(365,+o.doneDays||14)),sd=Math.max(1,Math.min(90,+o.staleDays||5));
+    saveProject({kanban:{doneDays:dd,staleDays:sd,strictWip:!!o.strictWip,expedite:!!o.expedite},statuses:sts.map(x=>{const c={...x},n=+o['wip_'+x.id];if(n>0&&x.cat!=='done')c.wip=Math.round(n);else delete c.wip;return c})});toast('Board settings saved')},null,'Limits are shared with the sprint board. Aging and the done window only affect this board.')}
 
 /* routing */
 function route(){const h=location.hash.slice(1);if(h.startsWith('i-')){const id=h.slice(2);if(S.issues.has(id)&&openId!==id){render();openItem(id);return}}else if(openId){openId=null;$('#scrim').classList.remove('on');document.body.style.overflow=''}render()}
